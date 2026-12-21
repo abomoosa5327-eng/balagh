@@ -262,7 +262,14 @@ export async function onRequest(context) {
         method: 'POST',
         body: JSON.stringify({ base: publishBranch(env), head: draftBranch(env), commit_message: 'admin: نشر التعديلات من لوحة التحكم' })
       });
-      if (r.status === 204) return json({ ok: true, sha: m, already: true });
+      if (r.status === 204) {
+        try {
+          await gh(env, '/git/refs/heads/' + encodeURIComponent(draftBranch(env)), {
+            method: 'PATCH', body: JSON.stringify({ sha: m, force: true })
+          });
+        } catch (e) {}
+        return json({ ok: true, sha: m, already: true });
+      }
       if (r.status === 409) return json({ error: 'فيه تعارض في الدمج — محتاج مراجعة' }, 409);
       if (!r.ok) return json({ error: 'النشر فشل: ' + r.status + ' ' + (await r.text()).slice(0, 300) }, 502);
       const j = await r.json();
