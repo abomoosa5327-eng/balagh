@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
+import crypto from 'node:crypto';
 
 const ROOT = path.dirname(url.fileURLToPath(import.meta.url));
 const SRC = path.join(ROOT, 'src');
@@ -841,7 +842,14 @@ for (const s of sections) {
   precache.push(sectionUrl(s));
   (secLoc(s, 'ar').topics || []).forEach((t) => precache.push(topicUrl(s, t)));
 }
-write('sw.js', `const CACHE = 'balagh-v3';
+/* إصدار الكاش من بصمة فعلية لمحتوى الموقع: أي نشر بيغيّر الملفات بيعمل كاش جديد
+   والقديم بيتشال، فالمستخدم الراجع ما يعلقش على CSS/JS قديم */
+const buildStamp = crypto.createHash('sha1').update(
+  ['styles.css', 'app.js', 'i18n.js', 'manifest.webmanifest', 'assets/icon.svg', 'search-index.json', 'index.html']
+    .map((f) => { try { return fs.readFileSync(path.join(DIST, f)); } catch (e) { return Buffer.from(f); } })
+    .reduce((acc, buf) => Buffer.concat([acc, buf]), Buffer.alloc(0))
+).digest('hex').slice(0, 10);
+write('sw.js', `const CACHE = 'balagh-${buildStamp}';
 const PRECACHE = ${JSON.stringify(precache)};
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => null)))).then(() => self.skipWaiting()));
