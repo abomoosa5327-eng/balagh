@@ -9,6 +9,11 @@
       "code": "es",
       "name": "Español",
       "dir": "ltr"
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "dir": "ltr"
     }
   ]
 }
