@@ -1100,25 +1100,96 @@
       });
     });
 
-    /* صفوف العنصر: الضغط على الصف يفتح نصه */
+    /* صفوف العنصر: كلها مقفولة، والضغط على الصف يفتح نصه في عرض قراءة */
+    var readerIndex = 0;
+    function openReader(rowBtn) {
+      var item = rowBtn.closest('.seg-item');
+      var reader = document.getElementById('reader');
+      if (!item || !reader) return;
+      var idx = parseInt(rowBtn.getAttribute('data-reader'), 10) - 1;
+      readerIndex = idx;
+      var titleEl = item.querySelector('.seg-title');
+      var bodyEl = item.querySelector('.seg-body');
+      var rTitle = document.getElementById('readerTitle');
+      var rBody = document.getElementById('readerBody');
+      if (rTitle) rTitle.textContent = titleEl ? titleEl.textContent.trim() : '';
+      if (rBody) rBody.innerHTML = bodyEl ? bodyEl.innerHTML : '';
+      /* شيل أزرار النسخ اللي جوه النص المنقول: عرض القراءة له أزراره */
+      if (rBody) $$('.seg-acts, .copy-mini', rBody).forEach(function (n) { n.remove(); });
+      var list = document.getElementById('partBody');
+      var bar = document.querySelector('.copylang-bar');
+      var langbar = document.querySelector('.partlang');
+      if (list) list.hidden = true;
+      if (bar) bar.hidden = true;
+      if (langbar) langbar.hidden = true;
+      reader.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+      try { history.pushState({ balaghReader: idx + 1 }, '', '#t' + (idx + 1)); } catch (e) {}
+    }
+    function closeReader(fromHistory) {
+      var reader = document.getElementById('reader');
+      if (!reader || reader.hidden) return;
+      reader.hidden = true;
+      var list = document.getElementById('partBody');
+      var bar = document.querySelector('.copylang-bar');
+      var langbar = document.querySelector('.partlang');
+      if (list) list.hidden = false;
+      if (bar) bar.hidden = false;
+      if (langbar) langbar.hidden = false;
+      if (!fromHistory) {
+        try {
+          if (location.hash) history.pushState({}, '', location.pathname + location.search);
+        } catch (e) {}
+      }
+    }
     $$('.seg-toggle').forEach(function (btn) {
+      /* صف في صفحة القسم = رابط لصفحة النص، ما نمنعش التنقل */
+      if (btn.tagName === 'A') return;
       btn.addEventListener('click', function (e) {
         e.preventDefault();
-        var item = btn.closest('.seg-item');
-        if (!item) return;
-        var body = item.querySelector('.seg-body');
-        var open = btn.getAttribute('aria-expanded') === 'true';
-        $$('.seg-item', btn.closest('.seg-list')).forEach(function (it) {
-          var b2 = it.querySelector('.seg-toggle');
-          var body2 = it.querySelector('.seg-body');
-          if (!b2 || !body2) return;
-          var isThis = it === item;
-          var shouldOpen = isThis ? !open : false;
-          b2.setAttribute('aria-expanded', String(shouldOpen));
-          body2.hidden = !shouldOpen;
-        });
+        openReader(btn);
       });
     });
+    /* لو لغة العرض اتغيرت والعرض مفتوح: نعيد تعبئته بنفس النص من اللغة الجديدة */
+    function refreshReader() {
+      var reader = document.getElementById('reader');
+      if (!reader || reader.hidden) return;
+      var vis = document.querySelector('#partBody .body:not([hidden])');
+      if (!vis) return;
+      var items = vis.querySelectorAll('.seg-item');
+      var item = items[readerIndex];
+      if (!item) return;
+      var rTitle = document.getElementById('readerTitle');
+      var rBody = document.getElementById('readerBody');
+      var t = item.querySelector('.seg-title');
+      var b = item.querySelector('.seg-body');
+      if (rTitle) rTitle.textContent = t ? t.textContent.trim() : '';
+      if (rBody) {
+        rBody.innerHTML = b ? b.innerHTML : '';
+        $$('.seg-acts, .copy-mini', rBody).forEach(function (n) { n.remove(); });
+      }
+    }
+    var backBtn = document.getElementById('readerBack');
+    if (backBtn) backBtn.addEventListener('click', function () { closeReader(false); });
+    window.addEventListener('popstate', function () { closeReader(true); });
+
+    function readerCopy(withTitle) {
+      var l = copyLangNow();
+      var arr = partsDataFor(l);
+      var titles = null;
+      var ptEl2 = document.getElementById('partTitles');
+      if (ptEl2) { try { titles = JSON.parse(ptEl2.textContent); } catch (e) { titles = null; } }
+      var text = (arr && arr[readerIndex]) || '';
+      var title = ((titles && (titles[l] || titles.ar)) || [])[readerIndex] || '';
+      if (!text) { toast(msg('copyFail')); return; }
+      copyText(withTitle && title ? title + '\n\n' + text : text)
+        .then(function () { toast(msg('copiedPart')); })
+        .catch(function () { toast(msg('copyFail')); });
+    }
+    var rct = document.getElementById('readerCopyText');
+    if (rct) rct.addEventListener('click', function () { readerCopy(false); });
+    var rctt = document.getElementById('readerCopyTitle');
+    if (rctt) rctt.addEventListener('click', function () { readerCopy(true); });
 
     /* «عرض المزيد» لقائمة عناصر القسم */
     $$('[data-toc-more]').forEach(function (btn) {
@@ -1158,11 +1229,7 @@
       var want = loadCopyLang();
       if (!want || opts2.indexOf(want) < 0) want = opts2.indexOf(currentLang()) >= 0 ? currentLang() : opts2[0];
       cls2.value = want;
-      cls2.addEventListener('change', function () {
-        saveCopyLang(this.value);
-        /* لغة النسخ بتحكم العرض كمان: النص المعروض يتبعها */
-        if (document.querySelector('#partBody')) setPartLang(this.value);
-      });
+      cls2.addEventListener('change', function () { saveCopyLang(this.value); });
     }
     var clsInit = $('#copyLangSel');
     if (clsInit) {
