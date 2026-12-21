@@ -7,11 +7,11 @@
   "locales": {
     "ar": {
       "title": "التعريف بالنبي محمد ﷺ",
-      "description": "قسم التعريف بالنبي محمد ﷺ. العناصر بتتضاف من لوحة التحكم."
+      "description": "من هو محمد ﷺ؟ نصوص تعرّف غير المسلمين بالنبي محمد ﷺ ورسالته وأخلاقه."
     },
     "es": {
       "title": "Presentación del profeta Muhammad ﷺ",
-      "description": "Sección de presentación del profeta Muhammad ﷺ. Los elementos se añaden desde el panel de control."
+      "description": "¿Quién es Muhammad ﷺ? Textos que presentan al profeta Muhammad ﷺ, su mensaje y su carácter."
     }
   },
   "topics": []
