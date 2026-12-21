@@ -56,6 +56,8 @@ async function ev(expr) {
 const pageUrl = process.argv[2];
 const vw = +process.argv[3] || 390;
 const vh = +process.argv[4] || 844;
+const origin = new URL(pageUrl).origin;
+const langQ = (new URL(pageUrl).search) || '';
 await send('Browser.grantPermissions', { origin: new URL(pageUrl).origin, permissions: ['clipboardReadWrite','clipboardSanitizedWrite'] });
 await openPage(pageUrl, vw, vh);
 
@@ -68,7 +70,7 @@ log('manifest', await ev('!!document.querySelector("link[rel=manifest]")'));
 log('sw', await ev('(async()=>{ if(!navigator.serviceWorker) return "nosw"; const r=await navigator.serviceWorker.getRegistration(); return r? "registered":"none"; })()'));
 
 // section page
-await openPage(url.replace(/\/$/, '') + '/islam-intro/', vw, vh);
+await openPage(origin + '/islam-intro/' + langQ, vw, vh);
 log('secItems', await ev('document.querySelectorAll(".part-item").length'));
 log('secCopyBtns', await ev('document.querySelectorAll("[data-copy-part]").length'));
 log('secCopyChip', await ev('(document.querySelector("[data-copy-chip]")||{}).textContent'));
@@ -76,7 +78,7 @@ await ev('document.querySelector("#copyLangSel").value="es"; document.querySelec
 log('copyChipAfterEs', await ev('(document.querySelector("[data-copy-chip]")||{}).textContent'));
 
 // topic page
-await openPage(url.replace(/\/$/, '') + '/islam-intro/what-is-islam/', vw, vh);
+await openPage(origin + '/islam-intro/what-is-islam/' + langQ, vw, vh);
 log('parts', await ev('document.querySelectorAll(".seg").length'));
 log('langs', await ev('[...document.querySelectorAll("#partLangSel option")].map(o=>o.value).join(",")'));
 log('visibleLang', await ev('(document.querySelector(".ploc:not([hidden])")||{}).getAttribute?document.querySelector(".ploc:not([hidden])").getAttribute("data-lang"):"?"'));
@@ -102,7 +104,7 @@ log('shareBtn', await ev('!!document.querySelector("[data-act=share]")'));
 log('themeBtn', await ev('!!document.querySelector("#btnSettings")'));
 
 // admin
-await openPage(url.replace(/\/$/, '') + '/admin/', vw, vh);
+await openPage(origin + '/admin/', vw, vh);
 log('adminLogin', await ev('!document.querySelector("#login").hidden'));
 log('adminMainHidden', await ev('document.querySelector("#main").hidden'));
 
