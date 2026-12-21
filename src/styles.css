@@ -404,7 +404,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border:3px solid va
 .pill[hidden]{display:none}
 
 /* ---------- اختيار اللغة أول زيارة ---------- */
-.pickbox{position:absolute;inset:0;margin:auto;width:min(420px,calc(100% - 32px));height:auto;max-height:min(520px,calc(100% - 40px));
+.pickbox{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0 auto;width:min(420px,calc(100% - 32px));height:auto;max-height:calc(100% - 40px);
   display:flex;flex-direction:column;background:var(--card);
   border-radius:22px;padding:22px 18px 18px;box-shadow:0 18px 50px rgba(8,20,36,.35);text-align:center}
 .picktitle{font-family:var(--f-display);font-size:21px;color:var(--head);margin:0 0 14px;flex:none}
