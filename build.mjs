@@ -130,6 +130,10 @@ function blocksOf(part) {
 function partText(part) {
   return blocksOf(part).map((b) => b.text).join('\n\n');
 }
+/* النصوص الفعلية للعنصر: بنسيب الأجزاء اللي لسه مفيهاش نص في اللغة دي */
+function partsOf(t) {
+  return (t.parts || []).filter((p) => String(partText(p) || '').trim() !== '');
+}
 function loc(book, lang) {
   return book.locales[lang] || book.locales[book.defaultLang || 'ar'] || Object.values(book.locales)[0];
 }
@@ -307,7 +311,7 @@ function settingsSheet() {
 function sectionUrl(s) { return `/${s.slug}/`; }
 function topicUrl(s, t) { return `/${s.slug}/${t.slug}/`; }
 function topicTextOf(t) {
-  return (t.parts || []).map((p) => ((p.title ? p.title + '\n\n' : '') + partText(p))).join('\n\n');
+  return partsOf(t).map((p) => ((p.title ? p.title + '\n\n' : '') + partText(p))).join('\n\n');
 }
 function topicList(s) {
   const ar = secLoc(s, 'ar');
@@ -533,13 +537,13 @@ function topicPage(s, index) {
   const partsData = {}, titlesData = {};
   contentLangs(s).forEach((l) => {
     const t = (secLoc(s, l).topics || [])[index] || { parts: [] };
-    partsData[l] = (t.parts || []).map(partText);
-    titlesData[l] = (t.parts || []).map((p) => p.title || '');
+    partsData[l] = partsOf(t).map(partText);
+    titlesData[l] = partsOf(t).map((p) => p.title || '');
   });
 
   const bodies = contentLangs(s).map((l) => {
     const t = (secLoc(s, l).topics || [])[index] || { parts: [] };
-    const partsArr = t.parts || [];
+    const partsArr = partsOf(t);
     if (partsArr.length === 1) {
       /* نص واحد: يتعرض للقراءة على طول، من غير صف يتفتح */
       const p0 = partsArr[0];
@@ -549,7 +553,7 @@ ${blocksOf(p0).map((bb) => bb.type === 'heading' ? `        <h3>${esc(bb.text)}<
       </div>
     </div>`;
     }
-    const items = (t.parts || []).map((p, pi) => `<li class="seg-item">
+    const items = partsOf(t).map((p, pi) => `<li class="seg-item">
       <div class="seg-row">
         <button class="seg-toggle" type="button" data-reader="${pi + 1}" aria-expanded="false">
           <span class="pnum">${pi + 1}</span>
@@ -763,7 +767,18 @@ for (const s of sections) {
 }
 
 /* لغات واجهة الموقع = العربي والإنجليزي والإسباني + كل لغات المحتوى */
-LANGS = ['ar', 'en', 'es', ...new Set(sections.flatMap((s) => contentLangs(s)))].filter((l, i, a) => a.indexOf(l) === i);
+/* لغات الموقع من content/languages.json: الترتيب والأسماء والاتجاه */
+let SITE_LANGS = [];
+try {
+  SITE_LANGS = (JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'languages.json'), 'utf8')).languages || [])
+    .filter((l) => l && /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(String(l.code || '')));
+} catch (e) { SITE_LANGS = []; }
+SITE_LANGS.forEach((l) => {
+  if (l.name) LANG_LABEL[l.code] = l.name;
+  if (String(l.dir || '').toLowerCase() === 'rtl' && RTL.indexOf(l.code) < 0) RTL.push(l.code);
+});
+LANGS = ['ar', 'en', ...SITE_LANGS.map((l) => l.code), ...new Set(sections.flatMap((s) => contentLangs(s)))]
+  .filter((l, i, a) => a.indexOf(l) === i);
 
 /* ---------------- البناء ---------------- */
 function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
@@ -816,12 +831,21 @@ write('_headers', `/fonts/*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 `);
 
-write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 
 /* بيانات المحتوى متاحة للوحة التحكم وللبحث من المتصفح */
 write(path.join('content', 'index.json'), JSON.stringify(sections.map((s) => s.slug)));
+write(path.join('content', 'languages.json'), JSON.stringify({ languages: SITE_LANGS }, null, 2));
 for (const s of sections) {
   write(path.join('content', 'sections', s.slug + '.json'), JSON.stringify(s, null, 2));
+}
+/* دوال كلاود فلير (لوحة التحكم) تتنسخ جوّه مخرجات البناء */
+const FUNCS = path.join(ROOT, 'functions');
+if (fs.existsSync(FUNCS)) {
+  for (const f of fs.readdirSync(FUNCS, { recursive: true })) {
+    const p = path.join(FUNCS, f);
+    if (fs.statSync(p).isFile()) write(path.join('functions', f), fs.readFileSync(p));
+  }
 }
 /* لوحة التحكم */
 const ADMIN = path.join(ROOT, 'admin');
@@ -896,6 +920,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  /* لوحة التحكم والـAPI عمرها ما تتخزن في الكاش */
+  if (url.pathname.indexOf('/api/') === 0 || url.pathname.indexOf('/admin') === 0) return;
   /* التنقّل: الشبكة الأول وبعدين الكاش — ومفيش تخزين لردود التحويل */
   if (req.mode === 'navigate') {
     e.respondWith(

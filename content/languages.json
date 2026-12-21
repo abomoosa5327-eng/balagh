@@ -1,0 +1,14 @@
+{
+  "languages": [
+    {
+      "code": "ar",
+      "name": "العربية",
+      "dir": "rtl"
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "dir": "ltr"
+    }
+  ]
+}
