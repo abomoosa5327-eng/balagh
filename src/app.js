@@ -1067,7 +1067,7 @@
     /* الشيب الصغير جنب كل عنصر في القائمة بيوضّح لغة النسخ الحالية */
     function syncCopyChips() {
       var sel = $('#copyLangSel2') || $('#copyLangSel');
-      var code = sel ? String(sel.value).toUpperCase() : 'AR';
+      var code = sel && sel.value ? String(sel.value).toUpperCase() : 'AR';
       $$('[data-copy-chip]').forEach(function (c) { c.textContent = code; });
     }
     ['copyLangSel', 'copyLangSel2'].forEach(function (id) {
