@@ -356,9 +356,9 @@ function arCount(n, one, two, few, many) {
 }
 function countLabel(n) {
   return T(
-    arCount(n, 'عنصر واحد', 'عنصرين', 'عناصر', 'عنصرًا'),
-    n === 1 ? '1 item' : `${n} items`,
-    n === 1 ? '1 elemento' : `${n} elementos`
+    arCount(n, 'جزء واحد', 'جزئين', 'أجزاء', 'جزءًا'),
+    n === 1 ? '1 part' : `${n} parts`,
+    n === 1 ? '1 parte' : `${n} partes`
   );
 }
 function langCountLabel(n) {

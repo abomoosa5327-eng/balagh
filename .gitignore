@@ -1,5 +1,3 @@
-dist/
 node_modules/
-shots/
+.vercel/
 .DS_Store
-*.log
