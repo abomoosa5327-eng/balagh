@@ -1,0 +1,17 @@
+{
+  "slug": "prophet-muhammad",
+  "order": 2,
+  "defaultLang": "ar",
+  "comingSoon": true,
+  "locales": {
+    "ar": {
+      "title": "التعريف بالنبي محمد ﷺ",
+      "description": "من هو محمد ﷺ؟ نصوص تعرّف غير المسلمين بالنبي محمد ﷺ ورسالته وأخلاقه."
+    },
+    "es": {
+      "title": "Presentación del profeta Muhammad ﷺ",
+      "description": "¿Quién es Muhammad ﷺ? Textos que presentan al profeta Muhammad ﷺ, su mensaje y su carácter."
+    }
+  },
+  "topics": []
+}

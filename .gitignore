@@ -1,1 +1,5 @@
 dist/
+node_modules/
+shots/
+.DS_Store
+*.log
