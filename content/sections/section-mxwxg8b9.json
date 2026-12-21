@@ -17,5 +17,57 @@
       "description": ""
     }
   },
-  "topics": []
+  "topics": [
+    {
+      "slug": "item-1-g9s3",
+      "order": 1,
+      "locales": {
+        "ar": {
+          "title": "",
+          "summary": "",
+          "parts": [
+            {
+              "title": "",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        },
+        "es": {
+          "title": "",
+          "summary": "",
+          "parts": [
+            {
+              "title": "",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "title": "عنصر تجريبي",
+          "summary": "",
+          "parts": [
+            {
+              "title": "عنصر تجريبي",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
