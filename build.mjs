@@ -884,4 +884,32 @@ self.addEventListener('fetch', (e) => {
   );
 });`);
 
+
+/* حارس: أي لينك داخلي لازم يكون بسلاش في الآخر — البناء بيفشل لو ظهر لينك ناقص */
+function assertInternalLinks() {
+  const bad = [];
+  const walk = (dir) => {
+    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, f.name);
+      if (f.isDirectory()) { walk(p); continue; }
+      if (!f.name.endsWith('.html')) continue;
+      const html = fs.readFileSync(p, 'utf8');
+      const re = /href="(\/[^"#?]*)"/g;
+      let m;
+      while ((m = re.exec(html))) {
+        const href = m[1];
+        const last = href.split('/').filter(Boolean).pop() || '';
+        if (last.includes('.')) continue;
+        if (!href.endsWith('/')) bad.push(path.relative(DIST, p) + ' -> ' + href);
+      }
+    }
+  };
+  walk(DIST);
+  if (bad.length) {
+    console.error('روابط داخلية من غير سلاش:\n' + bad.slice(0, 20).join('\n'));
+    process.exit(1);
+  }
+}
+assertInternalLinks();
+
 console.log(`built ${sections.length} section(s), ${pageCount} pages -> ${DIST}`);
