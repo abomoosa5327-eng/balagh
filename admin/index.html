@@ -170,8 +170,6 @@
       }).join('') + '<button type="button" data-addlang="topic">+ لغة</button></div></div></div>' +
       '<div><label>العنوان (' + lang.toUpperCase() + ')</label><input id="tTitle" value="' + esc(L.title || '') + '"></div>' +
       '<div><label>الوصف المختصر (بيظهر في فهرس القسم)</label><textarea id="tSummary" style="min-height:70px">' + esc(L.summary || '') + '</textarea></div>' +
-      '<div class="row"><div><label>اسم المصدر</label><input id="tSrcName" value="' + esc((L.source && L.source.name) || '') + '"></div>' +
-      '<div><label>رابط المصدر</label><input id="tSrcUrl" dir="ltr" value="' + esc((L.source && L.source.url) || '') + '"></div></div>' +
       '<div><div class="sidehead"><b>نص العنصر (' + lang.toUpperCase() + ')</b><button class="small" id="btnNewPart" type="button">+ جزء</button></div>' +
       '<p class="hint">كل جزء له عنوان، وتحته النص. سيب سطر فاضي بين الفقرات. أي سطر يبدأ بـ «# » يتحول لعنوان فرعي.</p>' +
       parts.map(function (p, pi) {
@@ -326,8 +324,7 @@
     var f;
     if ((f = $('#tTitle'))) L.title = f.value;
     if ((f = $('#tSummary'))) L.summary = f.value;
-    if ((f = $('#tSrcName'))) L.source = Object.assign({}, L.source, { name: f.value });
-    if ((f = $('#tSrcUrl'))) L.source = Object.assign({}, L.source, { url: f.value });
+    delete L.source;
     L.parts = L.parts || [];
     Array.prototype.forEach.call(document.querySelectorAll('[data-ptitle]'), function (inp) {
       var i = +inp.dataset.ptitle;
