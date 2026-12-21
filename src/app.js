@@ -947,12 +947,32 @@
     try { urlLang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
     var sessionText = null;
     try { sessionText = sessionStorage.getItem('albalagh.displaylang'); } catch (e) {}
-    var pickLang = null;
-    if (!savedLang && !urlLang) {
-      var dev = (navigator.language || 'ar').slice(0, 2).toLowerCase();
-      pickLang = LANGS.indexOf(dev) >= 0 ? dev : 'en';
+    /* اللغة الافتراضية أول زيارة: لغة الجهاز، وبعدها دولة الـIP (كلاود فلير بيديها) */
+    function deviceLang() {
+      var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+      for (var i = 0; i < list.length; i++) {
+        var c = String(list[i] || '').slice(0, 2).toLowerCase();
+        if (LANGS.indexOf(c) >= 0) return c;
+      }
+      return null;
     }
+    var pickLang = null;
+    if (!savedLang && !urlLang) pickLang = deviceLang() || 'en';
     setLang(urlLang || savedLang || pickLang || 'ar');
+    if (!savedLang && !urlLang) {
+      fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (g) {
+          if (!g || LANGS.indexOf(g.lang) < 0 || g.lang === currentLang()) return;
+          var saved = null;
+          try { saved = localStorage.getItem('albalagh.lang'); } catch (e) {}
+          if (saved) return;
+          setLang(g.lang);
+          var pk = $('#langPick');
+          if (pk) $$('[data-pick-lang]', pk).forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-pick-lang') === g.lang));
+          });
+        }).catch(function () {});
+    }
     if (document.querySelector('#partBody')) setPartLang(urlLang || sessionText || 'ar');
     var partLangSel = $('#partLangSel');
     if (partLangSel) {

@@ -402,12 +402,6 @@ function homePage(sections) {
     <span class="eyebrow">${T('رسالة الإسلام بلغات العالم', 'The message of Islam in the languages of the world', 'El mensaje del islam en los idiomas del mundo')}</span>
     <h1 class="banner">${SITE.name}</h1>
     <p class="lead">${T(SITE.tagline.ar, SITE.tagline.en, SITE.tagline.es)}</p>
-    <div class="hero-feats">
-      <span class="feat">${T('نصوص جاهزة للنسخ', 'Texts ready to copy', 'Textos listos para copiar')}</span>
-      <span class="feat">${T('لغة عرض ولغة نسخ', 'Display and copy language', 'Idioma de lectura y de copia')}</span>
-      <span class="feat">${T('بطاقة دعوية', 'Dawah card', 'Tarjeta de da‘wa')}</span>
-      <span class="feat">${T('يعمل بدون إنترنت', 'Works offline', 'Funciona sin conexión')}</span>
-    </div>
   </div></section>
   <section><div class="wrap">
     <h2 class="sec-title">${T('الأقسام', 'Sections', 'Secciones')}</h2>

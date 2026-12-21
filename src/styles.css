@@ -306,33 +306,61 @@ html[dir="ltr"] .cover h4{line-height:1.35}
 
 /* ===== الوضع المظلم ===== */
 html[data-theme="dark"]{
-  --paper:#0F1216; --paper-edge:#252C36; --card:#161B22;
-  --ink:#E8E6E1; --ink-soft:#9AA3AE;
-  --head:#A9C7EE;
-  --topbg:rgba(18,22,28,.92);
-  --gold:#D9B36A; --gold-deep:#D9B36A; --gold-bright:#FFD84D;
-  --green:#12784A; --green-deep:#0A5A36;
+  color-scheme:dark;
+  --paper:#0B0F14; --paper-edge:#39434F; --card:#161D26;
+  --ink:#F3F1EC; --ink-soft:#C3CCD7;
+  --head:#CFE0F8;
+  --topbg:rgba(16,21,27,.96);
+  --gold:#E7C67F; --gold-deep:#E7C67F; --gold-bright:#FFD84D;
+  --green:#15804F; --green-deep:#0A5A36;
 }
-html[data-theme="dark"] .cover{box-shadow:0 10px 22px -10px rgba(0,0,0,.8)}
+html[data-theme="dark"] body{background:var(--paper)}
+html[data-theme="dark"] .top{background:var(--topbg);border-bottom-color:var(--paper-edge)}
+html[data-theme="dark"] .cover{box-shadow:0 10px 22px -10px rgba(0,0,0,.85)}
 html[data-theme="dark"] .book-card,
 html[data-theme="dark"] .part-item,
 html[data-theme="dark"] .reader,
 html[data-theme="dark"] .pager a,
 html[data-theme="dark"] .foot,
 html[data-theme="dark"] .sheet-top,
-html[data-theme="dark"] .sheet-actions{box-shadow:none}
-html[data-theme="dark"] .chip{background:#1B222B;border-color:#2C3540}
-html[data-theme="dark"] .btn-soft{background:#1B222B;border-color:#2C3540;color:#DCE7F5;box-shadow:0 5px 0 #2C3540}
+html[data-theme="dark"] .sheet-actions,
+html[data-theme="dark"] .steps li,
+html[data-theme="dark"] .empty,
+html[data-theme="dark"] .pickbox{background:var(--card);border-color:var(--paper-edge);box-shadow:none}
+html[data-theme="dark"] .chip{background:#1E2833;border-color:#3F4C5B;color:#E9EFF7}
+html[data-theme="dark"] .chip-soon{background:#2B2418;border-color:#4E4128;color:#EDD49B}
+html[data-theme="dark"] .copy-chip{background:#2B2418;color:#EDD49B}
+html[data-theme="dark"] .toc-title{color:#E7C67F}
+html[data-theme="dark"] .toc li,
+html[data-theme="dark"] .sec-list li,
+html[data-theme="dark"] .psum,
+html[data-theme="dark"] .sec-desc,
+html[data-theme="dark"] .sec-desc-lg,
+html[data-theme="dark"] .lead,
+html[data-theme="dark"] .source,
+html[data-theme="dark"] .crumbs,
+html[data-theme="dark"] .steps li,
+html[data-theme="dark"] .hint{color:var(--ink-soft)}
+html[data-theme="dark"] .btn-soft{background:#1E2833;border-color:#3F4C5B;color:#E9EFF7;box-shadow:0 5px 0 #101821}
 html[data-theme="dark"] .field input,
 html[data-theme="dark"] .field textarea,
 html[data-theme="dark"] .pill,
 html[data-theme="dark"] .langsel select,
 html[data-theme="dark"] .partlang select,
 html[data-theme="dark"] .copylang select,
-html[data-theme="dark"] .gearbtn{background:#1B222B;border-color:#2C3540;color:#DCE7F5}
-html[data-theme="dark"] .pill[aria-pressed="true"]{background:#2E4A73;border-color:#2E4A73;color:#fff}
-html[data-theme="dark"] .toast{background:#DCE7F5;color:#0F1216}
+html[data-theme="dark"] .gearbtn,
+html[data-theme="dark"] .pickbtn{background:#1E2833;border-color:#3F4C5B;color:#E9EFF7}
+html[data-theme="dark"] .pill[aria-pressed="true"],
+html[data-theme="dark"] .pickbtn[aria-pressed="true"]{background:#2E4A73;border-color:#4C6C99;color:#fff}
+html[data-theme="dark"] .toast{background:#E9EFF7;color:#0B0F14}
 html[data-theme="dark"] #cardCanvas{box-shadow:0 16px 40px -16px rgba(0,0,0,.9)}
+html[data-theme="dark"] .copy-mini{background:#15804F;color:#fff;box-shadow:0 5px 0 #0A5A36}
+html[data-theme="dark"] .seg-acts .copy-mini:last-child{background:#2E4A73;box-shadow:0 4px 0 #1B2E47}
+html[data-theme="dark"] .seg+.seg{border-top-color:var(--paper-edge)}
+html[data-theme="dark"] .part-head{border-bottom-color:var(--paper-edge)}
+html[data-theme="dark"] .pnum{background:#1E2833;border-color:#3F4C5B;color:#E9EFF7}
+html[data-theme="dark"] .toc-more{background:#1E2833;border-color:#3F4C5B;color:#E9EFF7}
+html[data-theme="dark"] .pager-back{background:var(--card);border-color:var(--paper-edge);color:var(--head);box-shadow:none}
 
 /* ===== زر الإعدادات ===== */
 .gearbtn{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;cursor:pointer;
