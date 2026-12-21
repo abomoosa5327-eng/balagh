@@ -11,10 +11,6 @@
     "es": {
       "title": "",
       "description": ""
-    },
-    "fr": {
-      "title": "قسم تجريبي",
-      "description": ""
     }
   },
   "topics": [
@@ -43,21 +39,6 @@
           "parts": [
             {
               "title": "",
-              "blocks": [
-                {
-                  "type": "text",
-                  "text": ""
-                }
-              ]
-            }
-          ]
-        },
-        "fr": {
-          "title": "عنصر تجريبي",
-          "summary": "",
-          "parts": [
-            {
-              "title": "عنصر تجريبي",
               "blocks": [
                 {
                   "type": "text",
