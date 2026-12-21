@@ -266,6 +266,13 @@ export async function onRequest(context) {
       if (r.status === 409) return json({ error: 'فيه تعارض في الدمج — محتاج مراجعة' }, 409);
       if (!r.ok) return json({ error: 'النشر فشل: ' + r.status + ' ' + (await r.text()).slice(0, 300) }, 502);
       const j = await r.json();
+      /* بعد الدمج بنخلّي فرع المسودة عند نفس نقطة النشر: مفيش تعارض تاني ومفيش «تعديلات معلّقة» وهمية */
+      try {
+        await gh(env, '/git/refs/heads/' + encodeURIComponent(draftBranch(env)), {
+          method: 'PATCH',
+          body: JSON.stringify({ sha: j.sha, force: true })
+        });
+      } catch (e) { /* مش مشكلة لو فشل — المحتوى اتنشر */ }
       return json({ ok: true, sha: j.sha, merged: true });
     }
 
