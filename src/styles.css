@@ -584,3 +584,11 @@ html[data-theme="dark"] .seg-toggle .pnum{background:#1E2833;border-color:#3F4C5
   .seg-toggle .pnum{width:36px;height:36px;font-size:18px}
   .seg-row{gap:6px;padding:8px}
 }
+
+/* رأس القسم الرفيع: القسم ← النص مباشرة */
+.sec-slim{padding:2px 0 10px}
+.sec-slim h1{font-family:var(--f-display);font-size:clamp(24px,6vw,34px);color:var(--head);line-height:1.35;margin:6px 0 0}
+.sec-slim .sec-desc-lg{margin-top:8px}
+.copylang-bar{display:flex;justify-content:flex-start;margin:6px 0 12px}
+.copylang-bar .copylang{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--paper-edge);border-radius:14px;padding:6px 10px}
+.copylang-bar select{border:0;background:transparent;font-weight:800;color:var(--head);font-size:15px;min-height:36px;padding:0 6px}

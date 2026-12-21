@@ -448,46 +448,67 @@ function sectionPage(s) {
   contentLangs(s).forEach((l) => { data[l] = (secLoc(s, l).topics || []).map(topicTextOf); });
   for (const [l, arr] of Object.entries(data)) write(path.join(s.slug, 'topics', l + '.json'), JSON.stringify(arr));
 
-  const rows = topics.map((t, i) => `<li class="part-row">
-    <a class="part-item" href="${topicUrl(s, t)}">
-      <span class="pnum">${i + 1}</span>
-      <span class="ptxt"><h3>${TL(s, (l) => ((secLoc(s, l).topics || [])[i] || {}).title || '')}</h3>
-        <span class="psum">${TL(s, (l) => ((secLoc(s, l).topics || [])[i] || {}).summary || '')}</span></span>
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
-    </a>
-    <div class="rowacts">
-      <span class="copy-chip" data-copy-chip>AR</span>
-      <button class="copy-mini" type="button" data-copy-part="${i + 1}">${T('نسخ', 'Copy', 'Copiar')}</button>
-    </div>
-  </li>`).join('\n');
+  /* كل نصوص القسم في قائمة واحدة مرقّمة: القسم ← النص على طول، من غير مستوى زيادة */
+  const flat = {};
+  const partsData = {}, titlesData = {};
+  contentLangs(s).forEach((l) => {
+    const list = [];
+    (secLoc(s, l).topics || []).forEach((t) => (t.parts || []).forEach((p) => list.push({ t, p })));
+    flat[l] = list;
+    partsData[l] = list.map((x) => partText(x.p));
+    titlesData[l] = list.map((x) => x.p.title || x.t.title || '');
+  });
+  const totalTexts = (flat.ar || []).length;
+
+  const bodies = contentLangs(s).map((l) => {
+    const list = flat[l] || [];
+    const items = list.map((x, i) => `<li class="seg-item">
+      <div class="seg-row">
+        <button class="seg-toggle" type="button" data-seg="${i + 1}" aria-expanded="${i === 0 ? 'true' : 'false'}">
+          <span class="pnum">${i + 1}</span>
+          <span class="seg-title">${esc(x.p.title || x.t.title || '')}</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="copy-mini" type="button" data-copy-part="${i + 1}">${T('نسخ', 'Copy', 'Copiar')}</button>
+      </div>
+      <div class="seg-body"${i === 0 ? '' : ' hidden'}>
+${blocksOf(x.p).map((b) => b.type === 'heading' ? `        <h3>${esc(b.text)}</h3>` : `        <p>${wrapVerses(wrapRefs(esc(b.text)))}</p>`).join('\n')}
+        <div class="seg-acts">
+          <button class="copy-mini" type="button" data-copy-part="${i + 1}">${T('نسخ النص', 'Copy text', 'Copiar texto')}</button>
+          <button class="copy-mini" type="button" data-copy-part-title="${i + 1}">${T('نسخ + العنوان', 'Copy + title', 'Copiar + título')}</button>
+        </div>
+      </div>
+    </li>`).join('\n');
+    return `<div class="body ploc" data-lang="${l}" lang="${l}" dir="${LANG_DIR[l]}"${l === 'ar' ? '' : ' hidden'}>
+      <ol class="seg-list">${items}</ol>
+    </div>`;
+  }).join('\n');
 
   const empty = `<p class="empty">${T('لا توجد عناصر في هذا القسم بعد.', 'This section has no items yet.', 'Esta sección todavía no tiene elementos.')}</p>`;
 
   const body = `${header()}
 <main><div class="wrap">
   <nav class="crumbs"><a href="/">${T('الأقسام', 'Sections', 'Secciones')}</a><span>/</span><span>${TL(s, (l) => secLoc(s, l).title)}</span></nav>
-  <div class="book-head sec-head">
-    ${cover(s, 'lg')}
-    <div class="sec-headtxt">
-      <h1>${TL(s, (l) => secLoc(s, l).title)}</h1>
-      <p class="sec-desc-lg">${TL(s, (l) => secLoc(s, l).description || '')}</p>
-      <div class="meta"><span class="chip">${countLabel(topics.length)}</span>${langChip(s)}</div>
-    </div>
+  <div class="sec-slim">
+    <h1>${TL(s, (l) => secLoc(s, l).title)}</h1>
+    <p class="sec-desc-lg">${TL(s, (l) => secLoc(s, l).description || '')}</p>
+    <div class="meta"><span class="chip">${countLabel(totalTexts)}</span>${langChip(s)}</div>
   </div>
 
-  <div class="parts-head">
-    <h2 class="sec-title">${T('عناصر القسم', 'Section items', 'Elementos de la sección')}</h2>
-    <label class="copylang"><span>${T('لغة النسخ', 'Copy language', 'Idioma de copia')}</span>
-      <select id="copyLangSel">${contentLangs(s).map((l) => `<option value="${l}">${LANG_LABEL[l] || l}</option>`).join('')}</select>
+  <div class="copylang-bar">
+    <label class="copylang" for="copyLangSel2"><span>${T('لغة النسخ', 'Copy language', 'Idioma de copia')}</span>
+      <select id="copyLangSel2">${contentLangs(s).map((l) => `<option value="${l}">${LANG_LABEL[l] || l}</option>`).join('')}</select>
     </label>
   </div>
-  ${topics.length ? `<ul class="parts">${rows}</ul>` : empty}
+  <div id="partBody">${totalTexts ? bodies : empty}</div>
 </div></main>
 ${footer()}
 ${settingsSheet()}
 ${searchSheet()}
 ${langPicker()}
 <script type="application/json" id="partsBase">{"base":"/${s.slug}/topics/"}</script>
+<script type="application/json" id="partsData">${JSON.stringify(partsData)}</script>
+<script type="application/json" id="partTitles">${JSON.stringify(titlesData)}</script>
 <script src="/i18n.js"></script>
 <script src="/app.js" defer></script>
 </body></html>`;

@@ -1059,6 +1059,12 @@
         var idx = parseInt(btn.getAttribute('data-copy-part'), 10) - 1;
         var cls = $('#copyLangSel2') || $('#copyLangSel');
         var l = cls ? cls.value : (loadCopyLang() || 'ar');
+        var inline = partsDataFor(l);
+        if (inline && inline[idx]) {
+          copyText(inline[idx]).then(function () { toast(msg('copiedPart')); })
+            .catch(function () { toast(msg('copyFail')); });
+          return;
+        }
         getPartText(l, idx, function (text) {
           if (!text) { toast(msg('copyFail')); return; }
           copyText(text).then(function () { toast(msg('copiedPart')); })
@@ -1078,6 +1084,13 @@
         var cls = $('#copyLangSel2') || $('#copyLangSel');
         var l = cls ? cls.value : (loadCopyLang() || 'ar');
         var title = ((partTitles && (partTitles[l] || partTitles.ar)) || [])[idx] || '';
+        var inline2 = partsDataFor(l);
+        if (inline2 && inline2[idx]) {
+          copyText((title ? title + '\n\n' : '') + inline2[idx])
+            .then(function () { toast(msg('copiedPart')); })
+            .catch(function () { toast(msg('copyFail')); });
+          return;
+        }
         getPartText(l, idx, function (text) {
           if (!text) { toast(msg('copyFail')); return; }
           copyText((title ? title + '\n\n' : '') + text)
