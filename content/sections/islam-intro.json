@@ -11,6 +11,10 @@
     "es": {
       "title": "Presentación del islam",
       "description": "¿Qué es el islam? ¿Qué significa la palabra islam? Textos breves que presentan el islam y sus fundamentos, listos para copiar y compartir."
+    },
+    "fr": {
+      "title": "",
+      "description": ""
     }
   },
   "topics": [
@@ -47,6 +51,11 @@
               ]
             }
           ]
+        },
+        "fr": {
+          "title": "",
+          "summary": "",
+          "parts": []
         }
       }
     },
@@ -83,6 +92,11 @@
               ]
             }
           ]
+        },
+        "fr": {
+          "title": "",
+          "summary": "",
+          "parts": []
         }
       }
     },
@@ -119,6 +133,11 @@
               ]
             }
           ]
+        },
+        "fr": {
+          "title": "",
+          "summary": "",
+          "parts": []
         }
       }
     },
@@ -155,6 +174,11 @@
               ]
             }
           ]
+        },
+        "fr": {
+          "title": "",
+          "summary": "",
+          "parts": []
         }
       }
     }
