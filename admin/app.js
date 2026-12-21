@@ -79,13 +79,29 @@
   }
 
   /* ---------- الحفظ ---------- */
+  /* كل الكتابات بتمشي ورا بعضها: جيت هاب بيرفض كتابتين متزامنتين على نفس الملف */
+  var Q = Promise.resolve();
+  function enqueue(fn) {
+    var p = Q.then(fn, fn);
+    Q = p.then(function () {}, function () {});
+    return p;
+  }
+  function postSave(payload) {
+    var send = function () { return api('save', { method: 'POST', body: JSON.stringify(payload) }); };
+    return send().catch(function (e) {
+      if (/409|sha|expected/i.test(e.message)) {
+        return new Promise(function (r) { setTimeout(r, 500); }).then(send);
+      }
+      throw e;
+    });
+  }
   function saveSection(si) {
     var s = S.sections[si];
     if (!s) return;
     s.slug = s.slug || ('section-' + Date.now());
     S.saving++;
     paintState();
-    api('save', { method: 'POST', body: JSON.stringify({ kind: 'section', slug: s.slug, data: s }) })
+    enqueue(function () { return postSave({ kind: 'section', slug: s.slug, data: JSON.parse(JSON.stringify(s)) }); })
       .then(function (j) { S.saving--; S.pending = true; paintState(); if (j.sha) S.draftHead = j.sha; })
       .catch(function (e) { S.saving--; paintState(); toast('مش اتحفظ: ' + e.message, true); });
   }
@@ -96,7 +112,7 @@
   function saveLangs() {
     S.saving++;
     paintState();
-    return api('save', { method: 'POST', body: JSON.stringify({ kind: 'languages', data: { languages: S.langs } }) })
+    return enqueue(function () { return postSave({ kind: 'languages', data: { languages: S.langs } }); })
       .then(function () { S.saving--; S.pending = true; paintState(); })
       .catch(function (e) { S.saving--; paintState(); toast('اللغات مش اتحفظت: ' + e.message, true); });
   }
