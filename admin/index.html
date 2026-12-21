@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة تحكم بلاغ</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--paper:#FBF3DF;--card:#FFFCF4;--edge:#EFE2C0;--ink:#1E1B2E;--soft:#6A6478;--navy:#0B3A6C;--gold:#C49A52;--goldb:#FFD84D;--green:#0F7A4A;--red:#B82828}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6}
+  header.bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+  header.bar b{font-size:19px}
+  header.bar .sp{flex:1}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:#fff;color:var(--navy);font-weight:700}
+  button.primary{background:var(--green);color:#fff}
+  button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+  button.danger{background:#FBE6E6;color:var(--red)}
+  button.small{padding:4px 9px;font-size:13px;border-radius:8px}
+  input,textarea,select{font:inherit;width:100%;padding:9px 11px;border:2px solid var(--edge);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:120px;resize:vertical;line-height:1.8}
+  label{display:block;margin:10px 0 4px;font-size:13.5px;font-weight:700;color:var(--soft)}
+  .card{background:var(--card);border:2px solid var(--edge);border-radius:16px;padding:18px}
+  #login{max-width:420px;margin:12vh auto;display:grid;gap:12px}
+  #login h1{font-size:20px;margin:0}
+  .msg{font-size:14px;color:var(--red);min-height:20px;margin:0}
+  main{display:grid;grid-template-columns:280px 1fr;gap:16px;padding:16px;align-items:start}
+  aside{background:var(--card);border:2px solid var(--edge);border-radius:16px;padding:12px;position:sticky;top:70px}
+  .sidehead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .sidehead b{flex:1}
+  #secList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  #secList li{display:flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--edge);border-radius:10px;padding:6px 8px;font-size:14px}
+  #secList li.on{border-color:var(--navy);background:#EEF3FA}
+  #secList li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .panel{display:grid;gap:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+  .tabs button{background:#fff;border:2px solid var(--edge);border-radius:999px;padding:4px 12px;font-size:14px}
+  .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .topics{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .topics li{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--edge);border-radius:10px;padding:8px 10px}
+  .topics li .t{flex:1;min-width:0}
+  .topics li small{display:block;color:var(--soft);font-size:12px}
+  .part{border:2px dashed var(--edge);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}
+  .parthead{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .parthead input{flex:1}
+  .hint{font-size:12.5px;color:var(--soft);margin:4px 0 0}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;background:var(--paper);padding:10px 0}
+  .status{font-size:14px;color:var(--green);font-weight:700}
+  .status.err{color:var(--red)}
+  @media (max-width:820px){main{grid-template-columns:1fr}aside{position:static}.row,.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <b>لوحة تحكم بلاغ</b>
+  <span id="who" style="font-size:13px;opacity:.85"></span>
+  <span class="sp"></span>
+  <button class="ghost" id="btnSite" type="button">الموقع</button>
+  <button class="ghost" id="btnLogout" type="button" hidden>خروج</button>
+</header>
+
+<section id="login" class="card">
+  <h1>الدخول للوحة التحكم</h1>
+  <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
+  <button class="primary" id="btnLogin" type="button">دخول</button>
+  <p class="msg" id="loginMsg"></p>
+</section>
+
+<main id="main" hidden>
+  <aside>
+    <div class="sidehead"><b>الأقسام</b><button class="small" id="btnNewSection" type="button">+ قسم</button></div>
+    <ul id="secList"></ul>
+    <p class="hint">التغييرات بتتحفظ في جيت هاب، والموقع بيتحدّث لوحده بعد دقيقة تقريبًا.</p>
+  </aside>
+  <div id="panel"></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var state = { sections: [], sel: null, lang: 'ar', dirty: {} };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function slugify(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); }
+  function langsOf(obj) { return Object.keys((obj && obj.locales) || {}); }
+
+  function api(path, opts) {
+    return fetch('/api/admin/' + path, Object.assign({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } }, opts || {}))
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
+  }
+
+  function status(msg, err) {
+    var el = $('#status');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'status' + (err ? ' err' : '');
+  }
+
+  /* ---------- تحميل ---------- */
+  function loadAll() {
+    return fetch('/content/index.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (slugs) {
+      return Promise.all(slugs.map(function (s) {
+        return fetch('/content/sections/' + s + '.json', { cache: 'no-store' }).then(function (r) { return r.json(); });
+      }));
+    }).then(function (list) {
+      state.sections = list.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    });
+  }
+
+  /* ---------- الشريط الجانبي ---------- */
+  function renderSide() {
+    var ul = $('#secList');
+    ul.innerHTML = state.sections.map(function (s, i) {
+      var on = state.sel && state.sel.type === 'section' && state.sel.si === i;
+      var t = (s.locales && (s.locales.ar || s.locales[Object.keys(s.locales)[0]]) || {}).title || s.slug;
+      return '<li class="' + (on ? 'on' : '') + '"><span data-open="' + i + '">' + esc(t) + '</span>' +
+        '<button class="small" data-up="' + i + '" title="لأعلى">↑</button>' +
+        '<button class="small" data-down="' + i + '" title="لأسفل">↓</button>' +
+        '<button class="small danger" data-delsec="' + i + '" title="حذف">×</button></li>';
+    }).join('');
+  }
+
+  /* ---------- لوحة القسم ---------- */
+  function renderSection() {
+    var i = state.sel.si, s = state.sections[i];
+    var langs = langsOf(s);
+    var lang = langs.indexOf(state.lang) >= 0 ? state.lang : langs[0];
+    state.lang = lang;
+    var L = s.locales[lang] || {};
+    var html = '<div class="card panel">' +
+      '<div class="row3"><div><label>المعرّف (slug)</label><input value="' + esc(s.slug) + '" disabled></div>' +
+      '<div><label>الترتيب</label><input type="number" id="sOrder" value="' + (s.order || 0) + '"></div>' +
+      '<div><label>قريبًا (مخفي)</label><select id="sSoon"><option value="0"' + (s.comingSoon ? '' : ' selected') + '>لا</option><option value="1"' + (s.comingSoon ? ' selected' : '') + '>نعم</option></select></div></div>' +
+      '<div><label>لغات القسم</label><div class="tabs">' + langs.map(function (l) {
+        return '<button type="button" data-slang="' + l + '" class="' + (l === lang ? 'on' : '') + '">' + l.toUpperCase() + '</button>';
+      }).join('') + '<button type="button" data-addlang="section">+ لغة</button></div></div>' +
+      '<div><label>عنوان القسم (' + lang.toUpperCase() + ')</label><input id="sTitle" value="' + esc(L.title || '') + '"></div>' +
+      '<div><label>وصف القسم</label><textarea id="sDesc" style="min-height:90px">' + esc(L.description || '') + '</textarea></div>' +
+      '<div><div class="sidehead"><b>عناصر القسم</b><button class="small" id="btnNewTopic" type="button">+ عنصر</button></div>' +
+      '<ul class="topics">' + (s.topics || []).map(function (t, ti) {
+        var tl = (t.locales && (t.locales[lang] || t.locales.ar || {})) || {};
+        var n = (tl.parts || []).length;
+        return '<li><span class="t"><b>' + esc(tl.title || t.slug) + '</b><small>' + esc(t.slug) + ' — ' + n + ' فقرة/جزء — لغات: ' + langsOf(t).join('، ') + '</small></span>' +
+          '<button class="small" data-opentopic="' + ti + '">تحرير</button>' +
+          '<button class="small" data-upitem="' + ti + '">↑</button>' +
+          '<button class="small" data-downitem="' + ti + '">↓</button>' +
+          '<button class="small danger" data-deltopic="' + ti + '">×</button></li>';
+      }).join('') + '</ul></div>' +
+      '<div class="actions"><button class="primary" id="btnSave" type="button">حفظ القسم</button><span class="status" id="status"></span></div>' +
+      '</div>';
+    $('#panel').innerHTML = html;
+  }
+
+  /* ---------- لوحة العنصر ---------- */
+  function renderTopic() {
+    var si = state.sel.si, ti = state.sel.ti;
+    var s = state.sections[si], t = s.topics[ti];
+    var langs = langsOf(t);
+    var lang = langs.indexOf(state.lang) >= 0 ? state.lang : langs[0];
+    state.lang = lang;
+    var L = t.locales[lang] || {};
+    var parts = L.parts || [];
+    var html = '<div class="card panel">' +
+      '<div class="row"><div><label>معرّف العنصر (slug)</label><input id="tSlug" value="' + esc(t.slug) + '"></div>' +
+      '<div><label>لغات العنصر</label><div class="tabs">' + langs.map(function (l) {
+        return '<button type="button" data-tlang="' + l + '" class="' + (l === lang ? 'on' : '') + '">' + l.toUpperCase() + '</button>';
+      }).join('') + '<button type="button" data-addlang="topic">+ لغة</button></div></div></div>' +
+      '<div><label>العنوان (' + lang.toUpperCase() + ')</label><input id="tTitle" value="' + esc(L.title || '') + '"></div>' +
+      '<div><label>الوصف المختصر (بيظهر في فهرس القسم)</label><textarea id="tSummary" style="min-height:70px">' + esc(L.summary || '') + '</textarea></div>' +
+      '<div class="row"><div><label>اسم المصدر</label><input id="tSrcName" value="' + esc((L.source && L.source.name) || '') + '"></div>' +
+      '<div><label>رابط المصدر</label><input id="tSrcUrl" dir="ltr" value="' + esc((L.source && L.source.url) || '') + '"></div></div>' +
+      '<div><div class="sidehead"><b>نص العنصر (' + lang.toUpperCase() + ')</b><button class="small" id="btnNewPart" type="button">+ جزء</button></div>' +
+      '<p class="hint">كل جزء له عنوان، وتحته النص. سيب سطر فاضي بين الفقرات. أي سطر يبدأ بـ «# » يتحول لعنوان فرعي.</p>' +
+      parts.map(function (p, pi) {
+        return '<div class="part"><div class="parthead"><input data-ptitle="' + pi + '" value="' + esc(p.title || '') + '" placeholder="عنوان الجزء">' +
+          '<button class="small" data-pup="' + pi + '">↑</button><button class="small" data-pdown="' + pi + '">↓</button>' +
+          '<button class="small danger" data-pdel="' + pi + '">×</button></div>' +
+          '<textarea data-pbody="' + pi + '">' + esc(blocksToText(p.blocks || [])) + '</textarea></div>';
+      }).join('') + '</div>' +
+      '<div class="actions"><button class="primary" id="btnSave" type="button">حفظ العنصر</button>' +
+      '<button id="btnBack" type="button">رجوع للقسم</button><span class="status" id="status"></span></div>' +
+      '</div>';
+    $('#panel').innerHTML = html;
+  }
+
+  function blocksToText(blocks) {
+    return blocks.map(function (b) { return (b.type === 'heading' ? '# ' : '') + (b.text || ''); }).join('\n\n');
+  }
+  function textToBlocks(text) {
+    return String(text || '').split(/\n\s*\n/).map(function (chunk) {
+      var c = chunk.trim();
+      if (!c) return null;
+      if (c.slice(0, 2) === '# ') return { type: 'heading', text: c.slice(2).trim() };
+      return { type: 'text', text: c };
+    }).filter(Boolean);
+  }
+
+  /* ---------- أحداث ---------- */
+  function bind() {
+    $('#panel').addEventListener('click', function (e) {
+      var el = e.target.closest('button');
+      if (!el) return;
+      var s = state.sel && state.sel.type === 'section' ? state.sections[state.sel.si] : null;
+      if (el.id === 'btnSave') return save();
+      if (el.id === 'btnBack') { state.sel = { type: 'section', si: state.sel.si }; render(); return; }
+      if (el.id === 'btnNewTopic') return newTopic();
+      if (el.id === 'btnNewPart') return newPart();
+      if (el.dataset.slang) { collectSection(); state.lang = el.dataset.slang; renderSection(); return; }
+      if (el.dataset.tlang) { collectTopic(); state.lang = el.dataset.tlang; renderTopic(); return; }
+      if (el.dataset.addlang) { addLang(el.dataset.addlang); return; }
+      if (el.dataset.opentopic) { collectSection(); state.sel = { type: 'topic', si: state.sel.si, ti: +el.dataset.opentopic }; state.lang = langsOf(s.topics[state.sel.ti])[0] || 'ar'; render(); return; }
+      if (el.dataset.upitem) { collectSection(); move(s.topics, +el.dataset.upitem, -1); render(); return; }
+      if (el.dataset.downitem) { collectSection(); move(s.topics, +el.dataset.downitem, 1); render(); return; }
+      if (el.dataset.deltopic) { if (confirm('حذف العنصر؟')) { collectSection(); s.topics.splice(+el.dataset.deltopic, 1); render(); save(); } return; }
+      if (el.dataset.pup) { collectTopic(); move(s.topics[state.sel.ti].locales[state.lang].parts, +el.dataset.pup, -1); renderTopic(); return; }
+      if (el.dataset.pdown) { collectTopic(); move(s.topics[state.sel.ti].locales[state.lang].parts, +el.dataset.pdown, 1); renderTopic(); return; }
+      if (el.dataset.pdel) { collectTopic(); s.topics[state.sel.ti].locales[state.lang].parts.splice(+el.dataset.pdel, 1); renderTopic(); return; }
+    });
+
+    $('#secList').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-open],[data-up],[data-down],[data-delsec]');
+      if (!el) return;
+      if (el.dataset.open != null) { state.sel = { type: 'section', si: +el.dataset.open }; state.lang = langsOf(state.sections[+el.dataset.open])[0] || 'ar'; render(); return; }
+      if (el.dataset.up) { move(state.sections, +el.dataset.up, -1); renumber(); render(); save(); return; }
+      if (el.dataset.down) { move(state.sections, +el.dataset.down, 1); renumber(); render(); save(); return; }
+      if (el.dataset.delsec) {
+        var i = +el.dataset.delsec;
+        if (!confirm('حذف القسم «' + state.sections[i].slug + '» وكل عناصره؟')) return;
+        api('delete', { method: 'POST', body: JSON.stringify({ slug: state.sections[i].slug }) })
+          .then(function () { state.sections.splice(i, 1); state.sel = null; render(); })
+          .catch(function (err) { alert(err.message); });
+      }
+    });
+
+    $('#btnNewSection').addEventListener('click', function () {
+      var slug = slugify(prompt('معرّف القسم بالإنجليزي (مثال: prayer-in-islam)'));
+      if (!slug) return;
+      if (state.sections.some(function (s) { return s.slug === slug; })) { alert('المعرّف مستخدم'); return; }
+      var sec = { slug: slug, order: state.sections.length + 1, defaultLang: 'ar', locales: { ar: { title: '', description: '' } }, topics: [] };
+      state.sections.push(sec);
+      state.sel = { type: 'section', si: state.sections.length - 1 };
+      state.lang = 'ar';
+      render();
+    });
+
+    $('#btnLogout').addEventListener('click', function () { api('logout').then(function () { location.reload(); }); });
+    $('#btnSite').addEventListener('click', function () { location.href = '/'; });
+  }
+
+  function move(arr, i, dir) {
+    var j = i + dir;
+    if (!arr || j < 0 || j >= arr.length) return;
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  function renumber() { state.sections.forEach(function (s, i) { s.order = i + 1; }); }
+
+  function newTopic() {
+    collectSection();
+    var s = state.sections[state.sel.si];
+    var slug = slugify(prompt('معرّف العنصر بالإنجليزي (مثال: what-is-islam)'));
+    if (!slug) return;
+    var t = { slug: slug, order: (s.topics || []).length + 1, locales: {} };
+    langsOf(s).forEach(function (l) { t.locales[l] = { title: '', summary: '', source: { name: '', url: '' }, parts: [] }; });
+    s.topics = s.topics || [];
+    s.topics.push(t);
+    state.sel = { type: 'topic', si: state.sel.si, ti: s.topics.length - 1 };
+    state.lang = langsOf(t)[0] || 'ar';
+    render();
+  }
+
+  function newPart() {
+    collectTopic();
+    var t = state.sections[state.sel.si].topics[state.sel.ti];
+    t.locales[state.lang] = t.locales[state.lang] || { title: '', summary: '', source: {}, parts: [] };
+    t.locales[state.lang].parts = t.locales[state.lang].parts || [];
+    t.locales[state.lang].parts.push({ title: '', blocks: [{ type: 'text', text: '' }] });
+    renderTopic();
+  }
+
+  function addLang(kind) {
+    var code = prompt('كود اللغة (ar, es, en, fr, pt ...)');
+    if (!code) return;
+    code = code.trim().toLowerCase().slice(0, 5);
+    if (!/^[a-z]{2,3}(-[a-z]{2})?$/.test(code)) { alert('كود غير صالح'); return; }
+    if (kind === 'section') {
+      collectSection();
+      var s = state.sections[state.sel.si];
+      s.locales = s.locales || {};
+      if (!s.locales[code]) s.locales[code] = { title: '', description: '' };
+      (s.topics || []).forEach(function (t) { t.locales = t.locales || {}; if (!t.locales[code]) t.locales[code] = { title: '', summary: '', source: { name: '', url: '' }, parts: [] }; });
+      state.lang = code;
+      renderSection();
+    } else {
+      collectTopic();
+      var t2 = state.sections[state.sel.si].topics[state.sel.ti];
+      t2.locales = t2.locales || {};
+      if (!t2.locales[code]) t2.locales[code] = { title: '', summary: '', source: { name: '', url: '' }, parts: [] };
+      state.lang = code;
+      renderTopic();
+    }
+  }
+
+  /* ---------- جمع البيانات من الحقول ---------- */
+  function collectSection() {
+    if (!state.sel || state.sel.type !== 'section') return;
+    var s = state.sections[state.sel.si];
+    if (!s) return;
+    var o = $('#sOrder'); if (o) s.order = +o.value || s.order;
+    var so = $('#sSoon'); if (so) s.comingSoon = so.value === '1';
+    var t = $('#sTitle'), d = $('#sDesc');
+    s.locales[state.lang] = s.locales[state.lang] || {};
+    if (t) s.locales[state.lang].title = t.value;
+    if (d) s.locales[state.lang].description = d.value;
+  }
+
+  function collectTopic() {
+    if (!state.sel || state.sel.type !== 'topic') return;
+    var s = state.sections[state.sel.si], t = s.topics[state.sel.ti];
+    if (!t) return;
+    var sl = $('#tSlug'); if (sl) t.slug = slugify(sl.value) || t.slug;
+    t.locales[state.lang] = t.locales[state.lang] || {};
+    var L = t.locales[state.lang];
+    var f;
+    if ((f = $('#tTitle'))) L.title = f.value;
+    if ((f = $('#tSummary'))) L.summary = f.value;
+    if ((f = $('#tSrcName'))) L.source = Object.assign({}, L.source, { name: f.value });
+    if ((f = $('#tSrcUrl'))) L.source = Object.assign({}, L.source, { url: f.value });
+    L.parts = L.parts || [];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ptitle]'), function (inp) {
+      var i = +inp.dataset.ptitle;
+      L.parts[i] = L.parts[i] || { title: '', blocks: [] };
+      L.parts[i].title = inp.value;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pbody]'), function (ta) {
+      var i = +ta.dataset.pbody;
+      L.parts[i] = L.parts[i] || { title: '', blocks: [] };
+      L.parts[i].blocks = textToBlocks(ta.value);
+    });
+  }
+
+  /* ---------- الحفظ ---------- */
+  function save() {
+    if (state.sel.type === 'section') collectSection(); else collectTopic();
+    var s = state.sections[state.sel.si];
+    status('جاري الحفظ...');
+    return api('save', { method: 'POST', body: JSON.stringify({ slug: s.slug, data: s }) })
+      .then(function (r) { status('اتحفظ ✓ النشر بعد دقيقة تقريبًا'); return r; })
+      .catch(function (err) { status('مشكلة: ' + err.message, true); throw err; });
+  }
+
+  function render() {
+    renderSide();
+    if (!state.sel) { $('#panel').innerHTML = '<div class="card"><p>اختر قسمًا من الشمال، أو أضف قسمًا جديدًا.</p></div>'; return; }
+    if (state.sel.type === 'section') renderSection(); else renderTopic();
+  }
+
+  /* ---------- الدخول ---------- */
+  function enter() {
+    $('#login').hidden = true;
+    $('#main').hidden = false;
+    $('#btnLogout').hidden = false;
+    api('session').then(function (j) { $('#who').textContent = 'الفرع: ' + j.branch; }).catch(function () {});
+    loadAll().then(function () {
+      state.sel = state.sections.length ? { type: 'section', si: 0 } : null;
+      state.lang = state.sections.length ? langsOf(state.sections[0])[0] || 'ar' : 'ar';
+      render();
+    }).catch(function (err) { $('#panel').innerHTML = '<div class="card"><p class="msg">تعذر تحميل المحتوى: ' + esc(err.message) + '</p></div>'; });
+  }
+
+  $('#btnLogin').addEventListener('click', function () {
+    $('#loginMsg').textContent = '';
+    api('login', { method: 'POST', body: JSON.stringify({ password: $('#pass').value }) })
+      .then(enter)
+      .catch(function (err) { $('#loginMsg').textContent = err.message; });
+  });
+  $('#pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#btnLogin').click(); });
+
+  bind();
+  api('session').then(enter).catch(function () { $('#pass').focus(); });
+})();
+</script>
+</body>
+</html>

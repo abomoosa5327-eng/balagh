@@ -1,0 +1,17 @@
+{
+  "slug": "jesus-in-islam",
+  "order": 3,
+  "defaultLang": "ar",
+  "comingSoon": true,
+  "locales": {
+    "ar": {
+      "title": "التعريف بالمسيح في الإسلام",
+      "description": "مكانة عيسى عليه السلام في الإسلام، وما يعتقده المسلمون فيه وفي أمه مريم عليها السلام."
+    },
+    "es": {
+      "title": "Jesús en el islam",
+      "description": "El lugar de Jesús (la paz sea con él) en el islam y lo que creen los musulmanes sobre él y su madre María."
+    }
+  },
+  "topics": []
+}
