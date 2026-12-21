@@ -2,6 +2,7 @@
   "slug": "prophet-muhammad",
   "order": 2,
   "defaultLang": "ar",
+  "icon": "moon",
   "comingSoon": true,
   "locales": {
     "ar": {

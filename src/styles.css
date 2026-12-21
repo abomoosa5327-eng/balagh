@@ -550,3 +550,37 @@ html[data-cjk="zh"] body,html[data-cjk="zh"] .ptxt,html[data-cjk="zh"] h1,html[d
   .parts-head{gap:8px}
   .copylang span{font-size:12px}
 }
+
+/* ===== صفوف العنصر (أكورديون) ===== */
+.seg-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.seg-item{background:var(--card);border:2px solid var(--paper-edge);border-radius:16px;box-shadow:0 6px 0 rgba(239,226,192,.5);overflow:hidden}
+.seg-row{display:flex;align-items:center;gap:8px;padding:10px}
+.seg-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:transparent;border:0;padding:6px 4px;text-align:start;cursor:pointer}
+.seg-toggle .pnum{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--paper);border:2px solid var(--paper-edge);color:var(--head);font-family:var(--f-display);font-size:21px;flex:none}
+.seg-toggle .seg-title{flex:1;min-width:0;font-family:var(--f-ui);font-weight:800;font-size:17px;color:var(--head);line-height:1.5}
+.seg-toggle .chev{transition:transform .16s ease}
+.seg-toggle[aria-expanded="true"] .chev{transform:rotate(-90deg)}
+:dir(ltr) .seg-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.seg-body{padding:2px 16px 16px;border-top:2px dashed var(--paper-edge)}
+.seg-body p{margin:14px 0 0}
+.seg-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.seg-acts .copy-mini{min-height:40px;font-size:13px;padding:0 12px}
+.seg-acts .copy-mini:last-child{background:var(--navy);box-shadow:0 4px 0 #082B50}
+
+/* ===== شرائط أفقية لقوائم الخيارات ===== */
+.sheet-edit .pills{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:4px 2px 10px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.sheet-edit .pills .pill{flex:0 0 auto;white-space:nowrap;max-width:none;scroll-snap-align:start;min-height:42px;display:inline-flex;align-items:center}
+.sheet-edit .swatches{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.sheet-edit .swatches .sw{flex:0 0 auto}
+.pill{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+html[data-theme="dark"] .seg-item{background:var(--card);border-color:var(--paper-edge);box-shadow:none}
+html[data-theme="dark"] .seg-toggle .pnum{background:#1E2833;border-color:#3F4C5B;color:#E9EFF7}
+
+/* زر النسخ في صف العنصر: صغير ومحاذي */
+.seg-row > .copy-mini{min-height:0;height:42px;padding:0 14px;font-size:13px;line-height:1;border-radius:12px;flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:360px){
+  .seg-toggle .seg-title{font-size:15px;line-height:1.45}
+  .seg-toggle .pnum{width:36px;height:36px;font-size:18px}
+  .seg-row{gap:6px;padding:8px}
+}

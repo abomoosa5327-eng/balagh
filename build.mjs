@@ -256,9 +256,9 @@ function cardOptions() {
     themes: CARD_THEMES.map(([id, ar, color]) => [id, color, THEME_EN[id]]),
     fonts: CARD_FONTS.map(([id, label]) => [id, label]),
     latin: CARD_FONTS_LATIN.map(([id, label]) => [id, label]),
-    frames: CARD_FRAMES.map(([id, , en]) => [id, en]),
-    dividers: CARD_DIVIDERS.map(([id, , en]) => [id, en]),
-    dirs: DIRS.map(([id, , en]) => [id, en])
+    frames: CARD_FRAMES.map(([id, ar, en, es]) => [id, ar, en, es]),
+    dividers: CARD_DIVIDERS.map(([id, ar, en, es]) => [id, ar, en, es]),
+    dirs: DIRS.map(([id, ar, en, es]) => [id, ar, en, es])
   };
   return `<script id="cardData" type="application/json">${JSON.stringify(cardData)}</script>
       <div class="opt-group"><span class="opt-label">${T('اتجاه النص', 'Text direction', 'Dirección del texto')}</span><div class="pills" data-pills="dirs"></div></div>
@@ -516,18 +516,25 @@ function topicPage(s, index) {
 
   const bodies = contentLangs(s).map((l) => {
     const t = (secLoc(s, l).topics || [])[index] || { parts: [] };
-    const inner = (t.parts || []).map((p, pi) => `<section class="seg">
-      <div class="seg-head">
-        <h2 class="seg-title">${esc(p.title || '')}</h2>
+    const items = (t.parts || []).map((p, pi) => `<li class="seg-item">
+      <div class="seg-row">
+        <button class="seg-toggle" type="button" data-seg="${pi + 1}" aria-expanded="${pi === 0 ? 'true' : 'false'}">
+          <span class="pnum">${pi + 1}</span>
+          <span class="seg-title">${esc(p.title || '')}</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="copy-mini" type="button" data-copy-part="${pi + 1}">${T('نسخ', 'Copy', 'Copiar')}</button>
+      </div>
+      <div class="seg-body"${pi === 0 ? '' : ' hidden'}>
+${blocksOf(p).map((b) => b.type === 'heading' ? `        <h3>${esc(b.text)}</h3>` : `        <p>${wrapVerses(wrapRefs(esc(b.text)))}</p>`).join('\n')}
         <div class="seg-acts">
-          <button class="copy-mini" type="button" data-copy-part="${pi + 1}">${T('نسخ', 'Copy', 'Copiar')}</button>
+          <button class="copy-mini" type="button" data-copy-part="${pi + 1}">${T('نسخ النص', 'Copy text', 'Copiar texto')}</button>
           <button class="copy-mini" type="button" data-copy-part-title="${pi + 1}">${T('نسخ + العنوان', 'Copy + title', 'Copiar + título')}</button>
         </div>
       </div>
-${blocksOf(p).map((b) => b.type === 'heading' ? `      <h3>${esc(b.text)}</h3>` : `      <p>${wrapVerses(wrapRefs(esc(b.text)))}</p>`).join('\n')}
-    </section>`).join('\n');
+    </li>`).join('\n');
     return `<div class="body ploc" data-lang="${l}" lang="${l}" dir="${LANG_DIR[l]}"${l === 'ar' ? '' : ' hidden'}>
-${inner}
+      <ol class="seg-list">${items}</ol>
     </div>`;
   }).join('\n');
 
@@ -543,16 +550,6 @@ ${inner}
   const pagerHtml = hasSiblings ? `<nav class="pager">${prevCells}${nextCells}</nav>`
     : `<nav class="pager"><a class="pager-back" href="${sectionUrl(s)}">${T('رجوع إلى القسم', 'Back to the section', 'Volver a la sección')}</a></nav>`;
 
-  const SRC_LABEL = {};
-  for (const l of LANGS) SRC_LABEL[l] = [tr(l, 'Source:', 'المصدر:', 'Fuente:'), tr(l, 'click here', 'اضغط هنا', 'haga clic aquí')];
-  const srcByLang = contentLangs(s).map((l) => {
-    const t = (secLoc(s, l).topics || [])[index] || {};
-    const su = t.source || {};
-    if (!su.url) return '';
-    const SL = SRC_LABEL[l] || SRC_LABEL.en;
-    return `<span class="loc" data-lang="${l}"${l === 'ar' ? '' : ' hidden'}>${SL[0]} <a href="${esc(su.url)}" target="_blank" rel="noopener">${esc(su.name || SL[1])}</a></span>`;
-  }).join('');
-
   const body = `${header()}
 <main><div class="wrap">
   <a class="backsearch" id="backSearch" href="/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>${T('رجوع للبحث', 'Back to search', 'Volver a la búsqueda')}</a>
@@ -563,13 +560,11 @@ ${inner}
       <span class="pnum">${index + 1}</span>
       <h1>${TL(s, (l) => ((secLoc(s, l).topics || [])[index] || {}).title || '', 'ploc')}</h1>
     </div>
-    <div class="partlang partlang-2">
-      <label for="partLangSel">${T('لغة العرض', 'Display language', 'Idioma de visualización')}
-        <select id="partLangSel">${contentLangs(s).map((l) => `<option value="${l}">${LANG_LABEL[l] || l}</option>`).join('')}</select>
-      </label>
+    <div class="partlang">
       <label for="copyLangSel2">${T('لغة النسخ', 'Copy language', 'Idioma de copia')}
         <select id="copyLangSel2">${contentLangs(s).map((l) => `<option value="${l}">${LANG_LABEL[l] || l}</option>`).join('')}</select>
       </label>
+      <select id="partLangSel" hidden>${contentLangs(s).map((l) => `<option value="${l}">${LANG_LABEL[l] || l}</option>`).join('')}</select>
     </div>
     <div id="partBody">
 ${bodies}
@@ -594,7 +589,6 @@ ${bodies}
       </button>
     </div>
 
-    <p class="source">${srcByLang}</p>
   </article>
 
   ${pagerHtml}
@@ -631,7 +625,7 @@ ${langPicker()}
       <label class="field"><span>${T('النص', 'Text', 'Texto')}</span>
         <textarea id="fText" rows="7"></textarea></label>
       <div class="pills sigpick" id="sigPick"></div>
-      <label class="field"><span>${T('سطر المصدر (اختياري)', 'Source line (optional)', 'Línea de fuente (opcional)')}</span>
+      <label class="field"><span>${T('سطر إضافي (اختياري)', 'Extra line (optional)', 'Línea adicional (opcional)')}</span>
         <input id="fSource" type="text" maxlength="70" autocomplete="off"
           ${ATTR('ph', 'اختياري', 'optional', 'opcional')}></label>
       <div class="opt-group"><span class="opt-label">${T('حجم العنوان', 'Title size', 'Tamaño del título')} <b class="val" id="vTitle">100%</b></span>
@@ -883,5 +877,33 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match('/')))
   );
 });`);
+
+
+/* حارس: أي لينك داخلي لازم يكون بسلاش في الآخر — البناء بيفشل لو ظهر لينك ناقص */
+function assertInternalLinks() {
+  const bad = [];
+  const walk = (dir) => {
+    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, f.name);
+      if (f.isDirectory()) { walk(p); continue; }
+      if (!f.name.endsWith('.html')) continue;
+      const html = fs.readFileSync(p, 'utf8');
+      const re = /href="(\/[^"#?]*)"/g;
+      let m;
+      while ((m = re.exec(html))) {
+        const href = m[1];
+        const last = href.split('/').filter(Boolean).pop() || '';
+        if (last.includes('.')) continue;
+        if (!href.endsWith('/')) bad.push(path.relative(DIST, p) + ' -> ' + href);
+      }
+    }
+  };
+  walk(DIST);
+  if (bad.length) {
+    console.error('روابط داخلية من غير سلاش:\n' + bad.slice(0, 20).join('\n'));
+    process.exit(1);
+  }
+}
+assertInternalLinks();
 
 console.log(`built ${sections.length} section(s), ${pageCount} pages -> ${DIST}`);

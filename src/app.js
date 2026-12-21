@@ -36,6 +36,12 @@
   function saveCopyLang(l) {
     try { localStorage.setItem(COPY_KEY, l); } catch (e) {}
   }
+  /* لغة النسخ الحالية: من القائمة الظاهرة، وإلا من التخزين */
+  function copyLangNow() {
+    var s = document.getElementById('copyLangSel2') || document.getElementById('copyLangSel');
+    if (s && s.value) return s.value;
+    return loadCopyLang() || 'ar';
+  }
   var I18N = (typeof window !== 'undefined' && window.I18N) || {};
   /* نصوص الواجهة كلها من i18n.js: مفتاح النص الإنجليزي أو مفتاح @ */
   function t(key, vars) {
@@ -95,6 +101,8 @@
       if (el.tagName === 'LABEL') { var sc = el.querySelector('select'); if (sc) sc.setAttribute('aria-label', v); }
     });
     try { localStorage.setItem('albalagh.lang', l); } catch (e) {}
+    /* أسماء خيارات مصمم الكارت تتبع لغة الواجهة */
+    if (typeof buildCardPills === 'function') buildCardPills();
   }
 
   var partLang = 'ar';
@@ -108,11 +116,23 @@
     if (sel) sel.value = l;
   }
 
-  function partText() {
+  /* نص العنصر: من البيانات النضيفة (partsData) — مش من الـDOM عشان أزرار النسخ ما تدخلش في النص */
+  function partsDataFor(lang) {
+    var el = document.getElementById('partsData');
+    if (!el) return null;
+    var d = null;
+    try { d = JSON.parse(el.textContent); } catch (e) { d = null; }
+    if (!d) return null;
+    return d[lang] || d.ar || null;
+  }
+  function partText(lang) {
+    var l = lang || partLang || 'ar';
+    var arr = partsDataFor(l);
+    if (arr && arr.length) return arr.join('\n\n');
     var body = $('#partBody .body:not([hidden])') || $('#partBody');
     if (!body) return '';
     var out = [];
-    Array.prototype.forEach.call(body.children, function (el) {
+    Array.prototype.forEach.call(body.querySelectorAll('p, h2, h3'), function (el) {
       var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (t) out.push(t);
     });
@@ -514,8 +534,19 @@
       }
     }
     if (best === null) {
+      /* مش داخل حتى بأصغر حجم: نقصّ السطور على المساحة المتاحة ونعلّم بالقطع
+         عشان النص ما يتعداش حدود البطاقة ولا يتراكب مع الفوتر */
       fontFor(opt.min);
-      return { size: opt.min, lines: wrapLines(ctx, text, opt.maxW), lh: opt.min * lhRatio, fits: false };
+      var lines2 = wrapLines(ctx, text, opt.maxW);
+      var maxL = Math.max(1, Math.floor(opt.maxH / (opt.min * lhRatio)));
+      if (lines2.length > maxL) {
+        lines2 = lines2.slice(0, maxL);
+        var li = lines2.length - 1;
+        var s = lines2[li];
+        while (s.length > 1 && ctx.measureText(s + '…').width > opt.maxW) s = s.slice(0, -1);
+        lines2[li] = s.replace(/[\s،,.:;؛]+$/, '') + '…';
+      }
+      return { size: opt.min, lines: lines2, lh: opt.min * lhRatio, fits: false, clipped: true };
     }
     return { size: best, lines: bestLines, lh: best * lhRatio, fits: true };
   }
@@ -649,13 +680,13 @@
 
     /* النص: مساحة أمان حواليه، والخط يصغر لحد ما يدخل كله */
     var bodyTop = dy + 72;
-    var bodyBottom = footTop - 46;
+    var bodyBottom = Math.min(footTop - 46, CH - 165);
     if (body) {
       var aB = alignFor(dir, body, bodyBox);
       var bSc = (cfg.bodyScale || 100) / 100;
       var bFit = fit(ctx, body, {
         maxW: bodyBox.right - bodyBox.left, maxH: Math.max(140, bodyBottom - bodyTop),
-        min: Math.max(6, Math.round(7 * bSc)), max: Math.round(58 * bSc),
+        min: Math.max(16, Math.round(22 * bSc)), max: Math.round(58 * bSc),
         lh: 1.82, lhList: [1.82, 1.62, 1.45, 1.32],
         weight: bWeight, stack: bStack
       });
@@ -680,7 +711,8 @@
     return {
       sign: '',
       title: partTitle(),
-      text: partText(),
+      /* كارت الدعوة بيبدأ بأول نص بس (مقروء)، والباقي المتصفح يقدر يضيفه من لوحة التصميم */
+      text: ((partsDataFor(partLang) || [])[0] || partText()),
       source: '',
       theme: 'paper',
       titleFont: defaultFonts(partLang).titleFont,
@@ -879,7 +911,7 @@
 
   function sharePage() {
     var title = partTitle() || document.title;
-    var text = partText();
+    var text = partText(copyLangNow());
     if (navigator.share) {
       navigator.share({ title: title, text: text }).catch(function () {});
     } else {
@@ -898,12 +930,19 @@
       var v = (I18N[currentLang()] && I18N[currentLang()][key]) || (I18N.en && I18N.en[key]);
       return v || fallback || key;
     }
+    /* اسم الخيار حسب لغة الواجهة: [id, ar, en, es] — عربي افتراضي */
+    function optName(it) {
+      var l = currentLang();
+      if (l === 'ar') return it[1] || it[2] || it[0];
+      if (l === 'es') return it[3] || it[2] || it[1] || it[0];
+      return it[2] || it[1] || it[0];
+    }
     function pills(sel, attr, list, def, script) {
       var box = document.querySelector('[data-pills="' + sel + '"]');
       if (!box || !list) return;
       box.innerHTML = list.map(function (it) {
         var id = it[0];
-        var name = label(it[1], it[1]);
+        var name = optName(it);
         return '<button type="button" class="pill"' + (script ? ' data-script="' + script + '"' : '') +
           ' ' + attr + '="' + id + '" aria-pressed="' + (id === def) + '">' + name + '</button>';
       }).join('');
@@ -1048,6 +1087,26 @@
       });
     });
 
+    /* صفوف العنصر: الضغط على الصف يفتح نصه */
+    $$('.seg-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var item = btn.closest('.seg-item');
+        if (!item) return;
+        var body = item.querySelector('.seg-body');
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        $$('.seg-item', btn.closest('.seg-list')).forEach(function (it) {
+          var b2 = it.querySelector('.seg-toggle');
+          var body2 = it.querySelector('.seg-body');
+          if (!b2 || !body2) return;
+          var isThis = it === item;
+          var shouldOpen = isThis ? !open : false;
+          b2.setAttribute('aria-expanded', String(shouldOpen));
+          body2.hidden = !shouldOpen;
+        });
+      });
+    });
+
     /* «عرض المزيد» لقائمة عناصر القسم */
     $$('[data-toc-more]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
@@ -1076,13 +1135,21 @@
     });
     setTimeout(syncCopyChips, 0);
 
+    function copyLangValue() {
+      var s = $('#copyLangSel2');
+      return s && s.value ? s.value : (loadCopyLang() || partLang || 'ar');
+    }
     var cls2 = $('#copyLangSel2');
     if (cls2) {
       var opts2 = Array.prototype.map.call(cls2.options, function (o) { return o.value; });
       var want = loadCopyLang();
       if (!want || opts2.indexOf(want) < 0) want = opts2.indexOf(currentLang()) >= 0 ? currentLang() : opts2[0];
       cls2.value = want;
-      cls2.addEventListener('change', function () { saveCopyLang(this.value); });
+      cls2.addEventListener('change', function () {
+        saveCopyLang(this.value);
+        /* لغة النسخ بتحكم العرض كمان: النص المعروض يتبعها */
+        if (document.querySelector('#partBody')) setPartLang(this.value);
+      });
     }
     var clsInit = $('#copyLangSel');
     if (clsInit) {
