@@ -50,7 +50,12 @@ function contentLangs(x) {
 /* لغة عنصر: نصها إن وُجد، وإلا العربي */
 function topicLoc(t, l) {
   const L = t.locales || {};
-  return L[l] || L[(t.defaultLang || 'ar')] || Object.values(L)[0] || { title: '', parts: [] };
+  const cur = L[l];
+  if (cur && String(cur.title || '').trim() !== '') return cur;
+  const ar = L[(t.defaultLang || 'ar')] || L.ar;
+  if (ar) return ar;
+  const anyFull = Object.values(L).filter((x) => x && String(x.title || '').trim() !== '')[0];
+  return cur || anyFull || { title: '', parts: [] };
 }
 /* شكل القسم كأنه لغة واحدة: عنوان + وصف + عناصر بلغة واحدة (للبناء فقط) */
 function secLoc(s, l) {
@@ -101,8 +106,12 @@ function TL(book, fn, extraCls = '') {
   const fb = have.indexOf('en') >= 0 ? 'en' : have[0];
   return LANGS.map((l, i) => {
     const src = have.indexOf(l) >= 0 ? l : fb;
-    const v = fn(src);
-    return `<span class="loc${extraCls ? ' ' + extraCls : ''}" data-lang="${l}" dir="${LANG_DIR[src]}"${i ? ' hidden' : ''}>${esc(v == null ? '' : v)}</span>`;
+    /* لو الترجمة فاضية في اللغة دي، بنرجع للغة الأساسية بدل ما نطلع سطر فاضي */
+    const own = have.indexOf(l) >= 0 ? fn(l) : null;
+    const useOwn = own != null && String(own).trim() !== '';
+    const v = useOwn ? own : fn(src);
+    const dir = LANG_DIR[useOwn ? l : src];
+    return `<span class="loc${extraCls ? ' ' + extraCls : ''}" data-lang="${l}" dir="${dir}"${i ? ' hidden' : ''}>${esc(v == null ? '' : v)}</span>`;
   }).join('');
 }
 

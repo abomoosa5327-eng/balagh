@@ -135,16 +135,20 @@
     if (!Array.isArray(L[l].parts)) L[l].parts = [];
     return L[l];
   }
-  function secName(s) {
-    var L = s.locales || {};
-    var x = L[S.lang] || L.ar || L[Object.keys(L)[0]] || {};
-    return (x.title || '').trim() || s.slug;
+  function pickTitle(L) {
+    var cur = (L[S.lang] || {}).title || '';
+    if (String(cur).trim()) return cur;
+    var ar = (L.ar || {}).title || '';
+    if (String(ar).trim()) return ar;
+    var keys = Object.keys(L || {});
+    for (var i = 0; i < keys.length; i++) {
+      var v = (L[keys[i]] || {}).title || '';
+      if (String(v).trim()) return v;
+    }
+    return '';
   }
-  function topicName(t) {
-    var L = t.locales || {};
-    var x = L[S.lang] || L.ar || L[Object.keys(L)[0]] || {};
-    return (x.title || '').trim() || t.slug;
-  }
+  function secName(s) { return String(pickTitle(s.locales || {})).trim() || s.slug; }
+  function topicName(t) { return String(pickTitle(t.locales || {})).trim() || t.slug; }
   function maxTexts(t) {
     var n = 0;
     Object.keys(t.locales || {}).forEach(function (l) { n = Math.max(n, (t.locales[l].parts || []).length); });
@@ -335,9 +339,8 @@
       (s.topics || []).forEach(function (t) { topicLoc(t, code); });
       saveSection(i);
     });
-    S.lang = code;
     render();
-    toast('اتضافت ' + (name || code) + ' — لغة عرض ولغة نسخ');
+    toast('اتضافت ' + (name || code) + ' — لغة عرض ولغة نسخ. ترجم فيها من تبويب اللغة.');
   }
 
   function delLang(i) {
