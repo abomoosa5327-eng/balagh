@@ -1,0 +1,18 @@
+{
+  "slug": "prophet-muhammad",
+  "order": 2,
+  "defaultLang": "ar",
+  "icon": "moon",
+  "comingSoon": true,
+  "locales": {
+    "ar": {
+      "title": "التعريف بالنبي محمد ﷺ",
+      "description": "قسم التعريف بالنبي محمد ﷺ. العناصر بتتضاف من لوحة التحكم."
+    },
+    "es": {
+      "title": "Presentación del profeta Muhammad (que la paz sea con él)",
+      "description": "Sección de presentación del profeta Muhammad (que la paz sea con él). Los elementos se añaden desde el panel de control."
+    }
+  },
+  "topics": []
+}

@@ -1,0 +1,26 @@
+{
+  "name": "بلاغ — BALAGH",
+  "short_name": "بلاغ",
+  "description": "نصوص دعوية جاهزة، بلغات متعددة، لمساعدة الدعاة على التعريف بالإسلام والتواصل مع غير المسلمين",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#FBF3DF",
+  "theme_color": "#0B3A6C",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

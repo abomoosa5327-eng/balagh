@@ -1,0 +1,12 @@
+/fonts/*
+  Cache-Control: public,max-age=31536000,immutable
+/assets/*
+  Cache-Control: public,max-age=604800
+/content/*
+  Cache-Control: public,max-age=60
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

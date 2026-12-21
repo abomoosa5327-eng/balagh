@@ -6,12 +6,103 @@
   "locales": {
     "ar": {
       "title": "التعريف بالإسلام",
-      "description": "قسم التعريف بالإسلام. العناصر بتتضاف من لوحة التحكم."
+      "description": "ما الإسلام؟ وما معنى كلمة الإسلام؟ نصوص مختصرة تعرّف غير المسلمين بالإسلام وأصوله، جاهزة للنسخ والمشاركة."
     },
     "es": {
       "title": "Presentación del islam",
-      "description": "Sección de presentación del islam. Los elementos se añaden desde el panel de control."
+      "description": "¿Qué es el islam? ¿Qué significa la palabra islam? Textos breves que presentan el islam y sus fundamentos, listos para copiar y compartir."
     }
   },
-  "topics": []
+  "topics": [
+    {
+      "slug": "what-is-islam",
+      "order": 1,
+      "locales": {
+        "ar": {
+          "title": "ما معنى كلمة الإسلام",
+          "summary": "معنى الإسلام لغةً وشرعًا، وأنه دين الله الذي جاء به الأنبياء جميعًا، وأصول الإيمان التي يقوم عليها.",
+          "parts": [
+            {
+              "title": "تعريف الإسلام: الاستسلام لله وحده",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "الإسلام هو الاستسلام لله خالق الكون ومدبره، والانقياد له محبة وتعظيماً، وأساس الإسلام هو الإيمان بالله، وأنه هو الخالق وكل ما سواه مخلوق، وأنه المستحق للعبادة وحده لا شريك له، لا معبود بحق إلا هو، له الأسماء الحسنى والصفات العلى، وله الكمال المطلق بلا نقص، لم يلد ولم يولد ولم يكن له كفواً ولا مثيلاً، لا يحل ولا يتجسد في شيء من خلقه."
+                }
+              ]
+            },
+            {
+              "title": "الإسلام دين الله الذي جاء به الأنبياء جميعًا",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "والإسلام هو دين الله تعالى الذي لا يقبل من الناس ديناً غيره، وهو الدين الذي جاء به جميع الأنبياء عليهم السلام."
+                }
+              ]
+            },
+            {
+              "title": "الإيمان بالرسل وكتبهم وخاتمهم والقرآن الكريم",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ومن أصول الإسلام الإيمان بجميع الرسل، وبأن الله أرسل الرسل ليبلغوا أوامره لعباده وأنزل إليهم كتباً، وكان آخرهم محمداً عليه السلام، أرسله الله بالشريعة الإلهية الخاتمة الناسخة لشرائع الرسل قبله، أيده الله بالآيات العظيمة، وأعظمها القرآن الكريم، كلام رب العالمين، أعظم كتاب عرفته البشرية، معجز في مضمونه ولفظه ونظمه، فيه الهداية للحق الموصل للسعادة في الدنيا والآخرة، وهو محفوظ إلى اليوم باللغة العربية التي نزل بها، لم يغير ولم يبدل فيه ولا حرف واحد،"
+                }
+              ]
+            },
+            {
+              "title": "الإيمان بالملائكة واليوم الآخر والقدر",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ومن أصول الإسلام الإيمان بالملائكة، والإيمان باليوم الآخر وفيه يبعث الله الناس من قبورهم يوم القيامة ليحاسبهم على أعمالهم، فمن عمل الصالحات وهو مؤمن فله النعيم المقيم في الجنة، ومن كفر وعمل السيئات فله العذاب العظيم في النار، ومن أصول الإسلام الإيمان بما قدره الله من خير أو شر."
+                }
+              ]
+            }
+          ]
+        },
+        "es": {
+          "title": "¿Qué significa la palabra islam?",
+          "summary": "El significado del islam, la religión que Dios reveló a todos los profetas, y los fundamentos de la fe.",
+          "parts": [
+            {
+              "title": "Qué significa el islam: la entrega a Dios solo",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "El islam se fundamenta en la entrega y devoción total hacia Dios, el Creador y Administrador del universo, bajo un manto de amor y profundo respeto. Su esencia radica en la fe inequívoca en Dios, reconociéndolo como el único creador, merecedor exclusivo de adoración, sin compañeros en su divinidad. Él es el único digno de veneración, dotado de los atributos más nobles y una perfección inigualable, sin principio ni fin, sin paralelo ni semejanza en su creación, inmune a la encarnación o representación física en el mundo que ha forjado."
+                }
+              ]
+            },
+            {
+              "title": "El islam es la religión de Dios, traída por todos los profetas",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "El islam representa la fe prescrita por Dios el Altísimo, quien no admite ninguna otra creencia entre la humanidad. Esta es la religión que todos los profetas, la paz sea con todos ellos, han enseñado."
+                }
+              ]
+            },
+            {
+              "title": "La fe en los mensajeros, sus libros y el Corán",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Entre los fundamentos del islam se encuentra la creencia en todos los mensajeros enviados por Dios, cuya misión fue comunicar Sus mandamientos a Sus siervos y revelarles las escrituras sagradas. Muhammad, la paz y las bendiciones de Dios sean con él, es el último de estos mensajeros, enviado con la ley divina definitiva que reemplaza las normas establecidas por los profetas anteriores. Dios lo respaldó con milagros, siendo el Corán, la palabra del Señor de los Mundos, el más sublime. Este libro, incomparable en su contenido, forma y estructura, ofrece guía hacia la verdad que conduce a la felicidad en esta vida y la otra. Hasta hoy, se preserva intacto en el idioma árabe original en que fue revelado, sin alteración alguna en su texto."
+                }
+              ]
+            },
+            {
+              "title": "La fe en los ángeles, el Día del Juicio y el decreto divino",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Dentro de los fundamentos del islam se encuentra la creencia en los ángeles y el Día del Juicio, cuando Dios resucitará a las personas de sus tumbas para juzgarlas según sus acciones. Los que hayan obrado bien y perseverado en su fe serán recompensados con el gozo perpetuo en el paraíso. Por el contrario, aquellos que hayan negado la fe y se hayan entregado a las malas acciones sufrirán un castigo severo en el infierno. Asimismo, aceptar el decreto divino dispuesto por Dios, ya sea este favorable o adverso, constituye uno de los pilares esenciales del islam."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

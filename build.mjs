@@ -543,16 +543,6 @@ ${inner}
   const pagerHtml = hasSiblings ? `<nav class="pager">${prevCells}${nextCells}</nav>`
     : `<nav class="pager"><a class="pager-back" href="${sectionUrl(s)}">${T('رجوع إلى القسم', 'Back to the section', 'Volver a la sección')}</a></nav>`;
 
-  const SRC_LABEL = {};
-  for (const l of LANGS) SRC_LABEL[l] = [tr(l, 'Source:', 'المصدر:', 'Fuente:'), tr(l, 'click here', 'اضغط هنا', 'haga clic aquí')];
-  const srcByLang = contentLangs(s).map((l) => {
-    const t = (secLoc(s, l).topics || [])[index] || {};
-    const su = t.source || {};
-    if (!su.url) return '';
-    const SL = SRC_LABEL[l] || SRC_LABEL.en;
-    return `<span class="loc" data-lang="${l}"${l === 'ar' ? '' : ' hidden'}>${SL[0]} <a href="${esc(su.url)}" target="_blank" rel="noopener">${esc(su.name || SL[1])}</a></span>`;
-  }).join('');
-
   const body = `${header()}
 <main><div class="wrap">
   <a class="backsearch" id="backSearch" href="/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>${T('رجوع للبحث', 'Back to search', 'Volver a la búsqueda')}</a>
@@ -594,7 +584,6 @@ ${bodies}
       </button>
     </div>
 
-    <p class="source">${srcByLang}</p>
   </article>
 
   ${pagerHtml}
@@ -631,7 +620,7 @@ ${langPicker()}
       <label class="field"><span>${T('النص', 'Text', 'Texto')}</span>
         <textarea id="fText" rows="7"></textarea></label>
       <div class="pills sigpick" id="sigPick"></div>
-      <label class="field"><span>${T('سطر المصدر (اختياري)', 'Source line (optional)', 'Línea de fuente (opcional)')}</span>
+      <label class="field"><span>${T('سطر إضافي (اختياري)', 'Extra line (optional)', 'Línea adicional (opcional)')}</span>
         <input id="fSource" type="text" maxlength="70" autocomplete="off"
           ${ATTR('ph', 'اختياري', 'optional', 'opcional')}></label>
       <div class="opt-group"><span class="opt-label">${T('حجم العنوان', 'Title size', 'Tamaño del título')} <b class="val" id="vTitle">100%</b></span>

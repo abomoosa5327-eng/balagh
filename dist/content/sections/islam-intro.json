@@ -1,0 +1,17 @@
+{
+  "slug": "islam-intro",
+  "order": 1,
+  "defaultLang": "ar",
+  "icon": "compass",
+  "locales": {
+    "ar": {
+      "title": "التعريف بالإسلام",
+      "description": "قسم التعريف بالإسلام. العناصر بتتضاف من لوحة التحكم."
+    },
+    "es": {
+      "title": "Presentación del islam",
+      "description": "Sección de presentación del islam. Los elementos se añaden desde el panel de control."
+    }
+  },
+  "topics": []
+}
