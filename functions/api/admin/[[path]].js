@@ -107,16 +107,28 @@ async function listDir(env, branch, dir) {
 }
 
 async function putFile(env, branch, path, text, message) {
-  const cur = await gh(env, '/contents/' + path + '?ref=' + encodeURIComponent(branch));
-  let sha = null;
-  if (cur.status === 200) { const j = await cur.json(); sha = j.sha; }
-  else if (cur.status !== 404) throw new Error('GitHub read ' + path + ': ' + cur.status);
-  const body = { message, branch, content: b64(new TextEncoder().encode(text)) };
-  if (sha) body.sha = sha;
-  const put = await gh(env, '/contents/' + path, { method: 'PUT', body: JSON.stringify(body) });
-  if (!put.ok) throw new Error('GitHub write ' + path + ': ' + put.status + ' ' + (await put.text()).slice(0, 300));
-  const j = await put.json();
-  return (j.commit && j.commit.sha) || null;
+  let last = '';
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const cur = await gh(env, '/contents/' + path + '?ref=' + encodeURIComponent(branch));
+    let sha = null;
+    if (cur.status === 200) { const j = await cur.json(); sha = j.sha; }
+    else if (cur.status !== 404) throw new Error('GitHub read ' + path + ': ' + cur.status);
+    const body = { message, branch, content: b64(new TextEncoder().encode(text)) };
+    if (sha) body.sha = sha;
+    const put = await gh(env, '/contents/' + path, { method: 'PUT', body: JSON.stringify(body) });
+    if (put.ok) {
+      const j = await put.json();
+      return (j.commit && j.commit.sha) || null;
+    }
+    last = put.status + ' ' + (await put.text()).slice(0, 200);
+    /* تعارض (حد تاني كتب في نفس اللحظة): نقرأ النسخة الجديدة ونعيد المحاولة */
+    if (put.status === 409 || put.status === 422) {
+      await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+      continue;
+    }
+    throw new Error('GitHub write ' + path + ': ' + last);
+  }
+  throw new Error('GitHub write ' + path + ': ' + last);
 }
 
 async function delFile(env, branch, path, message) {
