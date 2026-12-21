@@ -303,8 +303,8 @@ function settingsSheet() {
 </div>`;
 }
 
-function sectionUrl(s) { return `/${s.slug}`; }
-function topicUrl(s, t) { return `/${s.slug}/${t.slug}`; }
+function sectionUrl(s) { return `/${s.slug}/`; }
+function topicUrl(s, t) { return `/${s.slug}/${t.slug}/`; }
 function topicTextOf(t) {
   return (t.parts || []).map((p) => ((p.title ? p.title + '\n\n' : '') + partText(p))).join('\n\n');
 }
@@ -844,10 +844,10 @@ const precache = ['/', '/styles.css', '/i18n.js', '/app.js', '/manifest.webmanif
 const UI_FONTS = /^(Lalezar|Tajawal|SalahSymbol)/;
 for (const f of fs.readdirSync(path.join(SRC, 'fonts'))) if (UI_FONTS.test(f)) precache.push('/fonts/' + f);
 for (const s of sections) {
-  precache.push(sectionUrl(s) + '/');
-  (secLoc(s, 'ar').topics || []).forEach((t) => precache.push(topicUrl(s, t) + '/'));
+  precache.push(sectionUrl(s));
+  (secLoc(s, 'ar').topics || []).forEach((t) => precache.push(topicUrl(s, t)));
 }
-write('sw.js', `const CACHE = 'balagh-v2';
+write('sw.js', `const CACHE = 'balagh-v3';
 const PRECACHE = ${JSON.stringify(precache)};
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => null)))).then(() => self.skipWaiting()));
